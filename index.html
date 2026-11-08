@@ -2198,9 +2198,13 @@ function renderMonthly(){
     const yrNum=parseInt(yr);
     const yrSettings=yearSettings[yrNum]||{acc:350,vat:0,bt:0,tx:0};
     const totalExpenses=yrSettings.acc+(yrSettings.vat||0)+yrSettings.bt+yrSettings.tx;
-    const monthsWithData=data.filter(d=>d.sb>0||d.cb>0).length||1;
+    const now=new Date();
+    const currentYrMonth=yrNum===now.getFullYear()?now.getMonth()+1:null;
+    const completedData=data.filter(d=>(d.sb>0||d.cb>0)&&(currentYrMonth===null||d.m<currentYrMonth));
+    const monthsWithData=completedData.length||1;
+    const tgpCompleted=completedData.reduce((s,d)=>s+d.gp,0);
     const expensePerMonth=totalExpenses/12;
-    const avgMonthSalary=(tgp/monthsWithData)-expensePerMonth;
+    const avgMonthSalary=(tgpCompleted/monthsWithData)-expensePerMonth;
     const annualNet=avgMonthSalary*monthsWithData;
     // נטו לכל חודש = רווח גולמי חודשי פחות חלק שווה מהוצאות
     const getMonthNet=(d)=>d.gp - expensePerMonth;
@@ -2211,7 +2215,7 @@ function renderMonthly(){
           <div>
             <div style="font-size:10px;opacity:.8;font-weight:600">ממוצע נטו חודשי (אחרי הוצאות)</div>
             <div style="font-size:20px;font-weight:900">₪${fmt(avgMonthSalary)}</div>
-            <div style="font-size:10px;opacity:.75">${monthsWithData} חודשים · נטו שנתי ₪${fmt(annualNet)} · הוצאות ₪${fmt(expensePerMonth)}/חודש</div>
+            <div style="font-size:10px;opacity:.75">${monthsWithData} חודשים מלאים · נטו שנתי ₪${fmt(annualNet)} · הוצאות ₪${fmt(expensePerMonth)}/חודש</div>
           </div>
         </div>
         <div style="background:#fff;border:1px solid #f5f5f4;padding:12px 18px;border-radius:12px;border-right:4px solid #F59E0B">
