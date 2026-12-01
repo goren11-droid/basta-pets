@@ -2395,14 +2395,32 @@ function syncToFirebase(){
     isSyncing=true;
     saveBackup();
     updateSyncStatus('saving');
-    var data={clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices,ts:Date.now()};
-    fetch(DB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
-      .then(function(r){
-        isSyncing=false;
-        if(r.ok){lastSyncTime=Date.now();updateSyncStatus('synced');}
-        else{updateSyncStatus('offline');}
+    // בדוק שה-Firebase לא חדש יותר מאיתנו לפני PUT
+    fetch(DB_URL+'?shallow=true')
+      .then(function(r){return r.json();})
+      .then(function(remote){
+        var remoteTs=remote&&remote.ts?remote.ts:0;
+        if(remoteTs>lastSyncTime&&lastSyncTime>0){
+          // Firebase חדש יותר — מכשיר אחר עדכן — לא לדרוס!
+          console.warn('Firebase newer than local, skipping PUT to prevent data loss');
+          isSyncing=false;
+          updateSyncStatus('offline');
+          return;
+        }
+        var data={clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices,ts:Date.now()};
+        fetch(DB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+          .then(function(r){
+            isSyncing=false;
+            if(r.ok){lastSyncTime=Date.now();updateSyncStatus('synced');}
+            else{updateSyncStatus('offline');}
+          })
+          .catch(function(){
+            isSyncing=false;
+            updateSyncStatus('offline');
+          });
       })
       .catch(function(){
+        // לא מצליחים לבדוק — לא לסנכרן
         isSyncing=false;
         updateSyncStatus('offline');
       });
