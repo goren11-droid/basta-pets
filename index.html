@@ -2418,9 +2418,9 @@ function pollFirebase(){
       if(d.ts<=lastSyncTime)return; // no changes
       // Data changed on another device
       isFromFirebase=true;
-      if(d.clients)clients=d.clients;
-      if(d.orders)orders=d.orders;
-      if(d.products&&d.products.length)products=d.products;
+      if(d.clients)clients=Array.isArray(d.clients)?d.clients:Object.values(d.clients);
+      if(d.orders)orders=Array.isArray(d.orders)?d.orders:Object.values(d.orders);
+      if(d.products&&d.products.length)products=Array.isArray(d.products)?d.products:Object.values(d.products);
       if(d.historicalMonths)historicalMonths=d.historicalMonths;
       if(d.yearSettings)yearSettings=d.yearSettings;
       lastSyncTime=d.ts;
@@ -2473,9 +2473,9 @@ document.addEventListener('DOMContentLoaded',function(){
     .then(function(d){
       if(d&&d.ts){
         isFromFirebase=true;
-        if(d.clients)clients=d.clients;
-        if(d.orders)orders=d.orders;
-        if(d.products&&d.products.length)products=d.products;
+        if(d.clients)clients=Array.isArray(d.clients)?d.clients:Object.values(d.clients);
+        if(d.orders)orders=Array.isArray(d.orders)?d.orders:Object.values(d.orders);
+        if(d.products&&d.products.length)products=Array.isArray(d.products)?d.products:Object.values(d.products);
         if(d.historicalMonths)historicalMonths=d.historicalMonths;
         if(d.yearSettings)yearSettings=d.yearSettings;
         if(d.invoiceCounter)invoiceCounter=d.invoiceCounter;
