@@ -49,8 +49,9 @@ async function restore(){
 
     log('שולח ל-Firebase...');
     status('שולח ל-Firebase...');
+    // PUT replaces orders entirely — removes all duplicates
     const res=await fetch(DB+'/orders.json',{
-      method:'PATCH',
+      method:'PUT',
       headers:{'Content-Type':'application/json'},
       body:JSON.stringify(patch)
     });
