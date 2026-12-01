@@ -1,0 +1,1766 @@
+{
+  "nov26_500626": {
+    "id": "nov26_500626",
+    "clientName": "ישראל סלבין",
+    "date": "30/11/2026",
+    "invoiceNum": "500626",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 230.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף כבש 11 ק״ג פגום",
+        "price": 230.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500625": {
+    "id": "nov26_500625",
+    "clientName": "דגנית לוי",
+    "date": "30/11/2026",
+    "invoiceNum": "500625",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 433.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרוטקט אוסטאו 12 קג",
+        "price": 433.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500624": {
+    "id": "nov26_500624",
+    "clientName": "גיורא ויזל",
+    "date": "30/11/2026",
+    "invoiceNum": "500624",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "מזומן",
+    "total": 105.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "מדיוניקס תוכי גדול 2.5 ק״ג",
+        "price": 105.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500623": {
+    "id": "nov26_500623",
+    "clientName": "שלומית קודרין",
+    "date": "29/11/2026",
+    "invoiceNum": "500623",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500622": {
+    "id": "nov26_500622",
+    "clientName": "יעל מלאך",
+    "date": "29/11/2026",
+    "invoiceNum": "500622",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 375.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "מונג גורים סלמון 2.5 ק״ג",
+        "price": 375.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500621": {
+    "id": "nov26_500621",
+    "clientName": "ישראל סלבין",
+    "date": "29/11/2026",
+    "invoiceNum": "500621",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 230.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף כבש 11 ק״ג פגום",
+        "price": 230.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500620": {
+    "id": "nov26_500620",
+    "clientName": "אורלי אברהם",
+    "date": "29/11/2026",
+    "invoiceNum": "500620",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500619": {
+    "id": "nov26_500619",
+    "clientName": "שחר עלי",
+    "date": "29/11/2026",
+    "invoiceNum": "500619",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "טובי חתול 20 פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500618": {
+    "id": "nov26_500618",
+    "clientName": "עמריי סנדריי",
+    "date": "29/11/2026",
+    "invoiceNum": "500618",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 245.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "האפי וואן 18 קג",
+        "price": 245.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500617": {
+    "id": "nov26_500617",
+    "clientName": "מונה הראל",
+    "date": "29/11/2026",
+    "invoiceNum": "500617",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 310.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף אדולט 12 קג",
+        "price": 310.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500616": {
+    "id": "nov26_500616",
+    "clientName": "חגית פריגר",
+    "date": "27/11/2026",
+    "invoiceNum": "500616",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט מיני 3 קג",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500615": {
+    "id": "nov26_500615",
+    "clientName": "עומר בכנר",
+    "date": "27/11/2026",
+    "invoiceNum": "500615",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500614": {
+    "id": "nov26_500614",
+    "clientName": "שושנה",
+    "date": "27/11/2026",
+    "invoiceNum": "500614",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "מזומן",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500613": {
+    "id": "nov26_500613",
+    "clientName": "אלי בן ארי",
+    "date": "27/11/2026",
+    "invoiceNum": "500613",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 320.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף חתול 8 קג",
+        "price": 320.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500612": {
+    "id": "nov26_500612",
+    "clientName": "אלינור לויאן",
+    "date": "27/11/2026",
+    "invoiceNum": "500612",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 200.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "דוגדוג אקספרט 20 קג  פגום",
+        "price": 200.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500611": {
+    "id": "nov26_500611",
+    "clientName": "רוז אלבג",
+    "date": "27/11/2026",
+    "invoiceNum": "500611",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "דוגדוג אקספרט 20 קג  פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500610": {
+    "id": "nov26_500610",
+    "clientName": "יפעת ויצמן שפטס",
+    "date": "27/11/2026",
+    "invoiceNum": "500610",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "ביט",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "חול פגום 10 ליטר",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500609": {
+    "id": "nov26_500609",
+    "clientName": "נדב פלד",
+    "date": "27/11/2026",
+    "invoiceNum": "500609",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 310.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרוטקט דרמטו 12 קג",
+        "price": 310.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500608": {
+    "id": "nov26_500608",
+    "clientName": "ניר שרון",
+    "date": "26/11/2026",
+    "invoiceNum": "500608",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500607": {
+    "id": "nov26_500607",
+    "clientName": "מורן פלג חתול",
+    "date": "26/11/2026",
+    "invoiceNum": "500607",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קאטקאט 14 פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500606": {
+    "id": "nov26_500606",
+    "clientName": "קרן",
+    "date": "26/11/2026",
+    "invoiceNum": "500606",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "מזומן",
+    "total": 150.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט מיני 8 ק״ג פגום",
+        "price": 150.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500605": {
+    "id": "nov26_500605",
+    "clientName": "דיה כהן",
+    "date": "26/11/2026",
+    "invoiceNum": "500605",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "טובי חתול 20 פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500604": {
+    "id": "nov26_500604",
+    "clientName": "נגה קולבה",
+    "date": "25/11/2026",
+    "invoiceNum": "500604",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט מקסי 14 קג פגום",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500603": {
+    "id": "nov26_500603",
+    "clientName": "אימי יפה",
+    "date": "24/11/2026",
+    "invoiceNum": "500603",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קאטקאט 14 פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500602": {
+    "id": "nov26_500602",
+    "clientName": "דניאלה בר יוסף",
+    "date": "24/11/2026",
+    "invoiceNum": "500602",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500601": {
+    "id": "nov26_500601",
+    "clientName": "איתי אלעד",
+    "date": "24/11/2026",
+    "invoiceNum": "500601",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 40.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "מכרסמים מועשר 4 קג",
+        "price": 40.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500600": {
+    "id": "nov26_500600",
+    "clientName": "טל נאמן",
+    "date": "24/11/2026",
+    "invoiceNum": "500600",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 210.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "מדיוניקס מכרסמים מועשר 20 קג",
+        "price": 210.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500599": {
+    "id": "nov26_500599",
+    "clientName": "רותי שוב",
+    "date": "23/11/2026",
+    "invoiceNum": "500599",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 30.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "חול פגום 10 ליטר",
+        "price": 30.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500598": {
+    "id": "nov26_500598",
+    "clientName": "תמי צאל אדולט",
+    "date": "23/11/2026",
+    "invoiceNum": "500598",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 745.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 745.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500597": {
+    "id": "nov26_500597",
+    "clientName": "עידן ואילת אדרי חתול",
+    "date": "23/11/2026",
+    "invoiceNum": "500597",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קאטקאט 14 פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500596": {
+    "id": "nov26_500596",
+    "clientName": "מאיה ק",
+    "date": "22/11/2026",
+    "invoiceNum": "500596",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 70.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "לה קט מיקס 2.85 ק״ג",
+        "price": 70.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500595": {
+    "id": "nov26_500595",
+    "clientName": "טיקו מזון כלבים",
+    "date": "22/11/2026",
+    "invoiceNum": "500595",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 720.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "חול פגום 10 ליטר",
+        "price": 720.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500594": {
+    "id": "nov26_500594",
+    "clientName": "נופר יניר עלי",
+    "date": "22/11/2026",
+    "invoiceNum": "500594",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 310.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "אליט 25/16 20 קג",
+        "price": 310.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500593": {
+    "id": "nov26_500593",
+    "clientName": "ירדן פריימן",
+    "date": "22/11/2026",
+    "invoiceNum": "500593",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 260.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז גורים 12 קג",
+        "price": 260.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500592": {
+    "id": "nov26_500592",
+    "clientName": "איילת בכר",
+    "date": "22/11/2026",
+    "invoiceNum": "500592",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 160.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "הליפט 20 פגום",
+        "price": 160.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500591": {
+    "id": "nov26_500591",
+    "clientName": "יחיעם גלאון",
+    "date": "22/11/2026",
+    "invoiceNum": "500591",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500590": {
+    "id": "nov26_500590",
+    "clientName": "יואב דוברין",
+    "date": "22/11/2026",
+    "invoiceNum": "500590",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 450.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט מקסי 14 קג פגום",
+        "price": 450.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500589": {
+    "id": "nov26_500589",
+    "clientName": "אורי נווה",
+    "date": "22/11/2026",
+    "invoiceNum": "500589",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 400.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף לייט מעוקרים 12 ק״ג פגום",
+        "price": 400.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500588": {
+    "id": "nov26_500588",
+    "clientName": "גנית נאור חתול",
+    "date": "20/11/2026",
+    "invoiceNum": "500588",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 190.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קרוסטי 10 קג",
+        "price": 190.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500587": {
+    "id": "nov26_500587",
+    "clientName": "מנחם גרניט",
+    "date": "20/11/2026",
+    "invoiceNum": "500587",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 210.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז כבש אורז 12 פגום",
+        "price": 210.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500586": {
+    "id": "nov26_500586",
+    "clientName": "סמדר",
+    "date": "20/11/2026",
+    "invoiceNum": "500586",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 190.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קרוסטי 10 קג",
+        "price": 190.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500585": {
+    "id": "nov26_500585",
+    "clientName": "סמדר",
+    "date": "20/11/2026",
+    "invoiceNum": "500585",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "",
+    "total": 210.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז חתול עוף 10 קג פגום",
+        "price": 210.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500584": {
+    "id": "nov26_500584",
+    "clientName": "אלינור שושני",
+    "date": "20/11/2026",
+    "invoiceNum": "500584",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "ביט",
+    "total": 360.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז כבש אורז 12 קג",
+        "price": 360.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500583": {
+    "id": "nov26_500583",
+    "clientName": "גורי לזר",
+    "date": "19/11/2026",
+    "invoiceNum": "500583",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500582": {
+    "id": "nov26_500582",
+    "clientName": "מור קטן",
+    "date": "19/11/2026",
+    "invoiceNum": "500582",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 240.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף אדולט 12 ק״ג פגום",
+        "price": 240.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500581": {
+    "id": "nov26_500581",
+    "clientName": "אורנה שרון",
+    "date": "19/11/2026",
+    "invoiceNum": "500581",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "ביט",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "שימורים חתול",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500580": {
+    "id": "nov26_500580",
+    "clientName": "יובל קיש חתול",
+    "date": "19/11/2026",
+    "invoiceNum": "500580",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 310.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרוטקט דרמטו 12 קג",
+        "price": 310.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500579": {
+    "id": "nov26_500579",
+    "clientName": "ענת ילוז",
+    "date": "19/11/2026",
+    "invoiceNum": "500579",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "מזומן",
+    "total": 320.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף אדולט 12 קג",
+        "price": 320.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500578": {
+    "id": "nov26_500578",
+    "clientName": "ענת תורגמן",
+    "date": "19/11/2026",
+    "invoiceNum": "500578",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 190.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קרוסטי 10 קג",
+        "price": 190.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500577": {
+    "id": "nov26_500577",
+    "clientName": "עידו קול",
+    "date": "19/11/2026",
+    "invoiceNum": "500577",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 139.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פטסטוק נוטרהביו תוסף סיבים",
+        "price": 139.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500576": {
+    "id": "nov26_500576",
+    "clientName": "עירית דימניק",
+    "date": "18/11/2026",
+    "invoiceNum": "500576",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 205.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "מדיוניקס מכרסמים 20 קג",
+        "price": 205.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500575": {
+    "id": "nov26_500575",
+    "clientName": "עידו קול",
+    "date": "18/11/2026",
+    "invoiceNum": "500575",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500574": {
+    "id": "nov26_500574",
+    "clientName": "ענת יואב",
+    "date": "17/11/2026",
+    "invoiceNum": "500574",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "טובי חתול 20 פגום",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500573": {
+    "id": "nov26_500573",
+    "clientName": "יוסי צרפתי כלב",
+    "date": "16/11/2026",
+    "invoiceNum": "500573",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 200.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "דוגדוג אקספרט 20 קג  פגום",
+        "price": 200.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500572": {
+    "id": "nov26_500572",
+    "clientName": "דורון",
+    "date": "16/11/2026",
+    "invoiceNum": "500572",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "ביט",
+    "total": 500.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז כבש אורז 12 קג",
+        "price": 500.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500571": {
+    "id": "nov26_500571",
+    "clientName": "עידו קטן",
+    "date": "16/11/2026",
+    "invoiceNum": "500571",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500570": {
+    "id": "nov26_500570",
+    "clientName": "שחר עלי",
+    "date": "16/11/2026",
+    "invoiceNum": "500570",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 170.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "חול פגום 10 ליטר",
+        "price": 170.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500569": {
+    "id": "nov26_500569",
+    "clientName": "נועה שמידה",
+    "date": "15/11/2026",
+    "invoiceNum": "500569",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 120.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרוטקט חתול דיגסט 2 קג",
+        "price": 120.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500568": {
+    "id": "nov26_500568",
+    "clientName": "ניצן חצרוני",
+    "date": "15/11/2026",
+    "invoiceNum": "500568",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז 7+ 14 קג פגום",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500567": {
+    "id": "nov26_500567",
+    "clientName": "מאיה רקוח",
+    "date": "14/11/2026",
+    "invoiceNum": "500567",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 60.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "נסורת 4 קג פגום",
+        "price": 60.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500566": {
+    "id": "nov26_500566",
+    "clientName": "איילת ששון כלבים",
+    "date": "13/11/2026",
+    "invoiceNum": "500566",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500565": {
+    "id": "nov26_500565",
+    "clientName": "אור אטיאס",
+    "date": "13/11/2026",
+    "invoiceNum": "500565",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 310.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז סלמון 12 קג",
+        "price": 310.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500564": {
+    "id": "nov26_500564",
+    "clientName": "שי ומורן ערב פאדג",
+    "date": "13/11/2026",
+    "invoiceNum": "500564",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 310.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרוטקט דרמטו 12 קג",
+        "price": 310.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500563": {
+    "id": "nov26_500563",
+    "clientName": "גורי לזר",
+    "date": "13/11/2026",
+    "invoiceNum": "500563",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 40.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "חטיפים לכלב",
+        "price": 40.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500562": {
+    "id": "nov26_500562",
+    "clientName": "סו גבעת ברנר",
+    "date": "13/11/2026",
+    "invoiceNum": "500562",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500561": {
+    "id": "nov26_500561",
+    "clientName": "תומר אלעד",
+    "date": "13/11/2026",
+    "invoiceNum": "500561",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 190.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קרוסטי 10 קג",
+        "price": 190.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500560": {
+    "id": "nov26_500560",
+    "clientName": "אודיה אלון",
+    "date": "12/11/2026",
+    "invoiceNum": "500560",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "מזומן",
+    "total": 260.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז חתול דגים 10 קג",
+        "price": 260.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500559": {
+    "id": "nov26_500559",
+    "clientName": "אייוון גבעת ברנר",
+    "date": "12/11/2026",
+    "invoiceNum": "500559",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500558": {
+    "id": "nov26_500558",
+    "clientName": "גיא גביזון",
+    "date": "12/11/2026",
+    "invoiceNum": "500558",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 295.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "נוריסורס 11.5",
+        "price": 295.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500557": {
+    "id": "nov26_500557",
+    "clientName": "מתן גלבוע חתול",
+    "date": "12/11/2026",
+    "invoiceNum": "500557",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 110.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "שימורים חתול",
+        "price": 110.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500556": {
+    "id": "nov26_500556",
+    "clientName": "רותי וינשטיין",
+    "date": "12/11/2026",
+    "invoiceNum": "500556",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 190.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קרוסטי 10 קג",
+        "price": 190.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500555": {
+    "id": "nov26_500555",
+    "clientName": "ריידה חטיב",
+    "date": "9/11/2026",
+    "invoiceNum": "500555",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500554": {
+    "id": "nov26_500554",
+    "clientName": "צבי הרשקו",
+    "date": "9/11/2026",
+    "invoiceNum": "500554",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 315.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף אדולט 12 קג",
+        "price": 315.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500553": {
+    "id": "nov26_500553",
+    "clientName": "מוד דקינדר",
+    "date": "9/11/2026",
+    "invoiceNum": "500553",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "ביט",
+    "total": 250.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף חתול 8 קג",
+        "price": 250.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500552": {
+    "id": "nov26_500552",
+    "clientName": "סמדר",
+    "date": "9/11/2026",
+    "invoiceNum": "500552",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 230.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז חתול עוף 10 קג פגום",
+        "price": 230.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500551": {
+    "id": "nov26_500551",
+    "clientName": "אלי בן ארי",
+    "date": "8/11/2026",
+    "invoiceNum": "500551",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 335.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פיור לייף חתול 8 קג",
+        "price": 335.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500550": {
+    "id": "nov26_500550",
+    "clientName": "יצחק מושקין",
+    "date": "8/11/2026",
+    "invoiceNum": "500550",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 260.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז חתול עוף והודו 10 קג",
+        "price": 260.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500549": {
+    "id": "nov26_500549",
+    "clientName": "עומר לוי",
+    "date": "8/11/2026",
+    "invoiceNum": "500549",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 265.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג",
+        "price": 265.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500548": {
+    "id": "nov26_500548",
+    "clientName": "יבגני דניסוב",
+    "date": "8/11/2026",
+    "invoiceNum": "500548",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 250.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז כבש אורז 12 קג",
+        "price": 250.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500547": {
+    "id": "nov26_500547",
+    "clientName": "דיין שרייבר אדולט",
+    "date": "7/11/2026",
+    "invoiceNum": "500547",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז 7+ 14 קג פגום",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500546": {
+    "id": "nov26_500546",
+    "clientName": "שירי פולק",
+    "date": "5/11/2026",
+    "invoiceNum": "500546",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 190.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "קרוסטי 10 קג",
+        "price": 190.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500545": {
+    "id": "nov26_500545",
+    "clientName": "מור בר נתן",
+    "date": "5/11/2026",
+    "invoiceNum": "500545",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "פייבוקס",
+    "total": 220.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז אדולט 14 קג  פגום",
+        "price": 220.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500544": {
+    "id": "nov26_500544",
+    "clientName": "יואב גורן",
+    "date": "5/11/2026",
+    "invoiceNum": "500544",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 250.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "פרסטיז כבש אורז 12 קג",
+        "price": 250.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  },
+  "nov26_500543": {
+    "id": "nov26_500543",
+    "clientName": "אווה",
+    "date": "4/11/2026",
+    "invoiceNum": "500543",
+    "invoiceSent": true,
+    "isPaid": true,
+    "isSupplied": true,
+    "paymentMethod": "העברה בנקאית",
+    "total": 430.0,
+    "totalCost": 0,
+    "items": [
+      {
+        "name": "טובי חתול 20 פגום",
+        "price": 430.0,
+        "quantity": 1,
+        "cost": 0
+      }
+    ],
+    "createdAt": 1700000000000
+  }
+}
