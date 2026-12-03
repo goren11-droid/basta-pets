@@ -2649,6 +2649,15 @@ document.addEventListener('DOMContentLoaded',function(){
       fbInitialized=true;
       updateSyncStatus('synced');
       startPolling();
+      // גיבוי יזום פעם ביום בהפעלה
+      var lastBackupDay=localStorage.getItem('basta_last_backup_day')||'';
+      var today=new Date().toISOString().slice(0,10);
+      if(lastBackupDay!==today){
+        setTimeout(function(){
+          saveBackup();
+          localStorage.setItem('basta_last_backup_day',today);
+        },3000);
+      }
     })
     .catch(function(e){
       console.warn('Firebase unreachable, using local data');
