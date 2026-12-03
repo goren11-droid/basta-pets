@@ -206,9 +206,12 @@ tfoot .stk{background:var(--sidebar)}
     <button class="nav-btn" onclick="showPage('inactive')"><span class="nav-left"><span>📁</span> לקוחות שעזבו</span><span class="nav-badge" id="bi">0</span></button>
     <button class="nav-btn" onclick="showPage('products')"><span class="nav-left"><span>📦</span> מוצרים</span></button>
     <button class="nav-btn" onclick="showPage('supplier')"><span class="nav-left"><span>📋</span> דוח ספק</span></button>
-    <div style="padding:6px 4px;margin-top:4px">
+    <div style="padding:6px 4px;margin-top:4px;display:flex;flex-direction:column;gap:6px">
       <button onclick="document.getElementById('modal-fb').classList.add('open')" style="width:100%;padding:9px;border-radius:10px;border:1px solid #fde68a;background:#fffbeb;color:#92400e;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">
         🔥 חיבור Firebase <span id="sync-dot" style="width:8px;height:8px;border-radius:50%;background:#a8a29e;flex-shrink:0"></span>
+      </button>
+      <button onclick="openBackupModal()" style="width:100%;padding:9px;border-radius:10px;border:1px solid #dbeafe;background:#eff6ff;color:#1e40af;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px">
+        🕐 שחזור גיבוי
       </button>
     </div>
   </nav>
@@ -2381,12 +2384,149 @@ function updateSyncStatus(s){
 
 function saveBackup(){
   try{
-    var backup={clients:clients,orders:orders,products:products,ts:Date.now()};
+    var backup={clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices,ts:Date.now()};
+    // שמור ב-localStorage
     var backups=JSON.parse(localStorage.getItem('basta_backups')||'[]');
     backups.unshift(backup);
     if(backups.length>5)backups=backups.slice(0,5);
     localStorage.setItem('basta_backups',JSON.stringify(backups));
+    // שמור גם ב-Firebase (בנפרד מהמידע הראשי)
+    var backupKey=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+    var fbBackupUrl='https://basta-615d3-default-rtdb.firebaseio.com/basta_backups/'+backupKey+'.json';
+    var slim={ts:backup.ts,orders_count:orders.length,clients_count:clients.length,orders:orders,clients:clients,products:products};
+    fetch(fbBackupUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(slim)}).catch(function(){});
+    // מחק גיבויים ישנים מFirebase — שמור 5 אחרונים
+    cleanOldFirebaseBackups();
   }catch(e){}
+}
+
+function cleanOldFirebaseBackups(){
+  fetch('https://basta-615d3-default-rtdb.firebaseio.com/basta_backups.json?shallow=true')
+    .then(function(r){return r.json();})
+    .then(function(keys){
+      if(!keys)return;
+      var sorted=Object.keys(keys).sort();
+      if(sorted.length<=5)return;
+      var toDelete=sorted.slice(0,sorted.length-5);
+      toDelete.forEach(function(k){
+        fetch('https://basta-615d3-default-rtdb.firebaseio.com/basta_backups/'+k+'.json',{method:'DELETE'}).catch(function(){});
+      });
+    }).catch(function(){});
+}
+
+function openBackupModal(){
+  document.getElementById('modal-backup').style.display='flex';
+  loadBackupList();
+}
+
+function loadBackupList(){
+  var listEl=document.getElementById('backup-list');
+  listEl.innerHTML='<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px">טוען גיבויים...</div>';
+
+  // טען מ-Firebase קודם, אחר כך מ-localStorage
+  fetch('https://basta-615d3-default-rtdb.firebaseio.com/basta_backups.json?shallow=true')
+    .then(function(r){return r.json();})
+    .then(function(keys){
+      var fbKeys=keys?Object.keys(keys).sort().reverse():[];
+      var localBackups=[];
+      try{localBackups=JSON.parse(localStorage.getItem('basta_backups')||'[]');}catch(e){}
+
+      var html='';
+
+      // גיבויים מ-Firebase
+      if(fbKeys.length>0){
+        html+='<div style="font-size:11px;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">☁️ גיבויים ב-Firebase</div>';
+        fbKeys.slice(0,5).forEach(function(k,i){
+          var dateStr=k.replace('T',' ').replace(/-/g,function(m,o){return o<10?'/':o<13?'/':' ';}).slice(0,16);
+          html+='<div style="border:1px solid #dbeafe;border-radius:10px;padding:12px;background:#eff6ff;cursor:pointer" onclick="restoreFromFirebase(\''+k+'\')">'
+            +'<div style="display:flex;align-items:center;justify-content:space-between">'
+            +'<div><div style="font-weight:700;font-size:13px;color:#1e40af">📅 '+dateStr+'</div>'
+            +'<div style="font-size:11px;color:#6b7280;margin-top:3px">לחץ לפרטים ושחזור</div></div>'
+            +'<button style="padding:6px 14px;border-radius:7px;border:none;background:#1e40af;color:#fff;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit">שחזר</button>'
+            +'</div></div>';
+        });
+      }
+
+      // גיבויים מ-localStorage
+      if(localBackups.length>0){
+        html+='<div style="font-size:11px;font-weight:700;color:#6b7280;margin:'+(fbKeys.length?'12px':'0')+'px 0 6px;text-transform:uppercase;letter-spacing:.5px">💾 גיבויים מקומיים</div>';
+        localBackups.forEach(function(b,i){
+          var d=new Date(b.ts);
+          var dateStr=d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+          var oCount=(b.orders||[]).length;
+          var cCount=(b.clients||[]).length;
+          html+='<div style="border:1px solid #e5e7eb;border-radius:10px;padding:12px;background:#f9fafb;display:flex;align-items:center;justify-content:space-between">'
+            +'<div><div style="font-weight:700;font-size:13px">📅 '+dateStr+'</div>'
+            +'<div style="font-size:11px;color:#6b7280;margin-top:3px">'+oCount+' הזמנות · '+cCount+' לקוחות</div></div>'
+            +'<button onclick="restoreLocalBackup('+i+')" style="padding:6px 14px;border-radius:7px;border:none;background:#374151;color:#fff;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit">שחזר</button>'
+            +'</div>';
+        });
+      }
+
+      if(!fbKeys.length&&!localBackups.length){
+        html='<div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px">לא נמצאו גיבויים שמורים</div>';
+      }
+      listEl.innerHTML=html;
+    })
+    .catch(function(){
+      // Firebase לא זמין — הצג רק localStorage
+      var localBackups=[];
+      try{localBackups=JSON.parse(localStorage.getItem('basta_backups')||'[]');}catch(e){}
+      var html='<div style="font-size:11px;color:#ef4444;margin-bottom:8px">⚠️ Firebase לא זמין — מציג גיבויים מקומיים בלבד</div>';
+      if(localBackups.length){
+        localBackups.forEach(function(b,i){
+          var d=new Date(b.ts);
+          var dateStr=d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+          html+='<div style="border:1px solid #e5e7eb;border-radius:10px;padding:12px;background:#f9fafb;display:flex;align-items:center;justify-content:space-between">'
+            +'<div style="font-weight:700;font-size:13px">📅 '+dateStr+' · '+(b.orders||[]).length+' הזמנות</div>'
+            +'<button onclick="restoreLocalBackup('+i+')" style="padding:6px 14px;border-radius:7px;border:none;background:#374151;color:#fff;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit">שחזר</button>'
+            +'</div>';
+        });
+      }else{
+        html+='<div style="text-align:center;padding:16px;color:#9ca3af;font-size:13px">אין גיבויים מקומיים</div>';
+      }
+      listEl.innerHTML=html;
+    });
+}
+
+function restoreFromFirebase(key){
+  if(!confirm('לשחזר גיבוי מ-'+key.slice(0,10)+'?\n\nכל הנתונים הנוכחיים יוחלפו. פעולה זו לא ניתנת לביטול.'))return;
+  fetch('https://basta-615d3-default-rtdb.firebaseio.com/basta_backups/'+key+'.json')
+    .then(function(r){return r.json();})
+    .then(function(b){
+      if(!b)return alert('לא נמצאו נתונים בגיבוי זה');
+      applyBackup(b);
+      document.getElementById('modal-backup').style.display='none';
+      alert('✅ הגיבוי שוחזר בהצלחה!');
+    })
+    .catch(function(){alert('שגיאה בטעינת הגיבוי מ-Firebase');});
+}
+
+function restoreLocalBackup(idx){
+  var backups=[];
+  try{backups=JSON.parse(localStorage.getItem('basta_backups')||'[]');}catch(e){}
+  var b=backups[idx];
+  if(!b)return alert('גיבוי לא נמצא');
+  var d=new Date(b.ts);
+  if(!confirm('לשחזר גיבוי מ-'+d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+'?\n\nכל הנתונים הנוכחיים יוחלפו. פעולה זו לא ניתנת לביטול.'))return;
+  applyBackup(b);
+  document.getElementById('modal-backup').style.display='none';
+  alert('✅ הגיבוי שוחזר בהצלחה!');
+}
+
+function applyBackup(b){
+  if(b.clients)clients=Array.isArray(b.clients)?b.clients:Object.values(b.clients);
+  if(b.orders)orders=Array.isArray(b.orders)?b.orders:Object.values(b.orders);
+  if(b.products&&b.products.length)products=Array.isArray(b.products)?b.products:Object.values(b.products);
+  if(b.historicalMonths)historicalMonths=b.historicalMonths;
+  if(b.yearSettings)yearSettings=b.yearSettings;
+  if(b.invoiceCounter)invoiceCounter=b.invoiceCounter;
+  if(b.bizSettings)bizSettings=b.bizSettings;
+  if(b.invoices)invoices=b.invoices;
+  saveToLocalStorage();
+  lastSyncTime=0; // כפה סנכרון לFirebase
+  syncToFirebase();
+  renderAll();
 }
 function syncToFirebase(){
   if(isSyncing||isFromFirebase)return;
@@ -2557,6 +2697,27 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="mf">
       <button class="btn" style="background:#f3f4f6;color:#374151" onclick="skipFirebase()">המשך בלי סנכרון</button>
       <button class="btn btn-p" onclick="connectFirebase()" style="background:#1d4ed8">🔥 התחבר</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP RESTORE MODAL -->
+<div id="modal-backup" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;align-items:center;justify-content:center;padding:16px;direction:rtl">
+  <div style="background:#fff;border-radius:16px;max-width:480px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;max-height:90vh;display:flex;flex-direction:column">
+    <div style="background:linear-gradient(135deg,#1e40af,#3b82f6);padding:18px 20px;display:flex;align-items:center;justify-content:space-between">
+      <div style="color:#fff;font-weight:800;font-size:16px">🕐 שחזור גיבוי</div>
+      <button onclick="document.getElementById('modal-backup').style.display='none'" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1">×</button>
+    </div>
+    <div style="padding:16px;overflow-y:auto;flex:1">
+      <div style="font-size:12px;color:#6b7280;margin-bottom:12px;padding:10px;background:#fef3c7;border-radius:8px;border:1px solid #fde68a">
+        ⚠️ שחזור יחליף את כל הנתונים הנוכחיים. לא ניתן לבטל.
+      </div>
+      <div id="backup-list" style="display:flex;flex-direction:column;gap:8px">
+        <div style="text-align:center;padding:24px;color:#9ca3af;font-size:13px">טוען גיבויים...</div>
+      </div>
+    </div>
+    <div style="padding:12px 16px;border-top:1px solid #f3f4f6;display:flex;justify-content:flex-end">
+      <button onclick="document.getElementById('modal-backup').style.display='none'" style="padding:9px 20px;border-radius:8px;border:1px solid #e5e7eb;background:#f3f4f6;font-weight:700;cursor:pointer;font-family:inherit;font-size:13px">סגור</button>
     </div>
   </div>
 </div>
