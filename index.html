@@ -581,7 +581,19 @@ async function sbFetch(path, method='GET', body=null, token=null){
   const r=await fetch('/.netlify/functions/sb?path='+encodeURIComponent(path),{
     method, headers, body: body?JSON.stringify(body):undefined
   });
-  if(!r.ok) throw new Error('HTTP '+r.status);
+  if(!r.ok){
+    let detail='';
+    try{
+      const txt=await r.text();
+      try{
+        const j=JSON.parse(txt);
+        detail=j.validationErrors?JSON.stringify(j.validationErrors):(j.message||j.title||j.error||(j.errors&&JSON.stringify(j.errors))||txt);
+      }catch(_){detail=txt;}
+    }catch(_){}
+    window._lastSBRequest=body?JSON.stringify(body):'';
+    window._lastSBResponse=detail;
+    throw new Error('HTTP '+r.status+(detail?' — '+String(detail).slice(0,400):''));
+  }
   return r.json();
 }
 
@@ -599,13 +611,19 @@ async function sbLogin(){
 }
 
 function parseDateToISO(dateStr){
-  if(!dateStr)return new Date().toISOString();
-  const p=dateStr.split(/[\/.-]/);
-  if(p.length===3){
-    const d=parseInt(p[0]),m=parseInt(p[1]),y=parseInt(p[2].length===2?'20'+p[2]:p[2]);
-    return new Date(y,m-1,d,12,0,0).toISOString();
+  const now=new Date();
+  if(!dateStr)return now.toISOString();
+  const s=String(dateStr).trim();
+  let d,m,y,t=s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
+  if(t){y=+t[1];m=+t[2];d=+t[3];}
+  else{
+    t=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+    if(!t)return now.toISOString();
+    d=+t[1];m=+t[2];y=+t[3];if(y<100)y+=2000;
   }
-  return new Date().toISOString();
+  const dt=new Date(y,m-1,d,12,0,0);
+  if(isNaN(dt.getTime())||dt.getMonth()!==m-1)return now.toISOString();
+  return dt.toISOString();
 }
 
 function buildPaymentDetails(paymentMethod, total, date){
@@ -629,6 +647,23 @@ async function createSmartBeeInvoice(orderId){
   }
   const c=clients.find(x=>x.name===o.clientName);
 
+  const sbBtn=document.getElementById('sb-btn-'+orderId);
+  const resetSbBtn=()=>{if(sbBtn){sbBtn.disabled=false;sbBtn.textContent='📄 הפק חשבונית סמארטבי';}};
+
+  // ניקוי שורות המוצרים + בדיקת התאמה בין סכום ההזמנה לסכום המוצרים
+  const sbItems=(o.items||[]).map(it=>({
+    description: String(it.name||'').trim()||'מוצר',
+    quantity: parseFloat(it.quantity)>0?parseFloat(it.quantity):1,
+    pricePerUnit: Math.round((parseFloat(it.price)||0)*100)/100,
+    vatOption: 'Include'
+  }));
+  if(!sbItems.length){alert('❌ בהזמנה אין מוצרים — אי אפשר להפיק חשבונית. ערוך את ההזמנה והוסף מוצר.');resetSbBtn();return;}
+  const itemsTotal=Math.round(sbItems.reduce((a,it)=>a+it.pricePerUnit*it.quantity,0)*100)/100;
+  const orderTotal=Math.round((parseFloat(o.total)||0)*100)/100;
+  if(Math.abs(itemsTotal-orderTotal)>0.01){
+    if(!confirm('⚠️ סכום ההזמנה (₪'+orderTotal+') לא תואם לסכום המוצרים (₪'+itemsTotal+').\n\nהחשבונית תופק לפי סכום המוצרים. להמשיך?')){resetSbBtn();return;}
+  }
+
   // Show loading
   const loadEl=document.createElement('div');
   loadEl.id='sb-loading';
@@ -639,7 +674,7 @@ async function createSmartBeeInvoice(orderId){
   try{
     const token=await sbLogin();
 
-    const payDetails=buildPaymentDetails(o.paymentMethod||'מזומן', o.total, o.date);
+    const payDetails=buildPaymentDetails(o.paymentMethod||'מזומן', itemsTotal, o.date);
     const msgId=uid();
 
     const body={
@@ -649,17 +684,12 @@ async function createSmartBeeInvoice(orderId){
       docType: 'InvoiceReceipt',
       customer:{
         name: o.clientName,
-        mainPhone: c?.phone||undefined,
-        address: c?.address||undefined,
-        cityName: c?.city||undefined,
+        mainPhone: String(c?.phone||'').trim()||undefined,
+        address: String(c?.address||'').trim()||undefined,
+        cityName: String(c?.city||'').trim()||undefined,
       },
       documentItems:{
-        paymentItems: o.items.map(it=>({
-          description: it.name,
-          quantity: it.quantity||1,
-          pricePerUnit: parseFloat(it.price)||0,
-          vatOption: 'Include'
-        }))
+        paymentItems: sbItems
       },
       receiptDetails: payDetails,
       creationMetadata:{language:'HEB'}
@@ -676,10 +706,12 @@ async function createSmartBeeInvoice(orderId){
       const errs=d.validationErrors?JSON.stringify(d.validationErrors):'';
       const showDebug=confirm('❌ שגיאה מסמארטבי ('+d.resultCodeId+')\n'+errs+'\n\nלחץ OK לראות את פרטי הבקשה לשליחה לתמיכה');
       if(showDebug) alert('REQUEST:\n'+window._lastSBRequest+'\n\nRESPONSE:\n'+window._lastSBResponse);
+      resetSbBtn();
     }
   }catch(e){
     try{document.body.removeChild(loadEl);}catch(_){}
     alert('❌ שגיאה: '+e.message);
+    resetSbBtn();
   }
 }
 
