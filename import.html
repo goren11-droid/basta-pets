@@ -64,7 +64,12 @@ async function commit(){
     const have=new Set(cur.clients.map(c=>String(c.name||'').trim()));
     const clients=cur.clients.concat(plan.newClients.filter(c=>!have.has(c.name)).map(c=>Object.assign({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)},c)));
     const products=cur.products.concat(newProds);
-    r=await fetch(FB+'.json',{method:'PATCH',body:JSON.stringify(Object.assign({orders,clients,ts:Date.now()},newProds.length?{products}:{}))});
+    const put=async(k,v)=>{const x=await fetch(FB+'/'+k+'.json',{method:'PUT',body:JSON.stringify(v)});if(!x.ok)throw new Error('כתיבת '+k+' נכשלה HTTP '+x.status);};
+    if(newProds.length)await put('products',cur.products.concat(newProds));
+    await put('clients',clients);
+    await put('orders',orders);
+    await put('ts',Date.now());
+    r={ok:true};
     if(!r.ok)throw new Error('כתיבה נכשלה HTTP '+r.status);
     const chk=await jget('/orders?shallow=true');const n=Object.keys(chk||{}).length;
     log('✅ הסתיים. בענן עכשיו '+n+' הזמנות ('+(n-cur.orders.length)+' נוספו).<br><b>סגור את האפליקציה לגמרי בטלפון ופתח מחדש.</b>');

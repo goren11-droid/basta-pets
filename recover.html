@@ -123,8 +123,9 @@ async function restore(snap,label,btn){
     if(c.length)patch.clients=c;
     if(p.length)patch.products=p;
     if(!patch.orders)throw new Error('בגיבוי הזה אין הזמנות — לא שוחזר כלום');
-    const r2=await fetch(DB+'/basta.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
-    if(!r2.ok)throw new Error('השחזור נכשל (HTTP '+r2.status+')');
+    for(const k of ['products','clients','orders','ts']){if(patch[k]===undefined)continue;
+      const r2=await fetch(DB+'/basta/'+k+'.json',{method:'PUT',body:JSON.stringify(patch[k])});
+      if(!r2.ok)throw new Error('השחזור נכשל ב-'+k+' (HTTP '+r2.status+')');}
     const after=summarize(await (await fetch(DB+'/basta.json')).json());
     msg('✅ שוחזר. עכשיו בענן: '+line(after)+'\nהמכשירים יתעדכנו תוך כ-15 שניות מהפתיחה של האפליקציה.','ok');
     load();
