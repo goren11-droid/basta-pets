@@ -2426,10 +2426,13 @@ function saveBackup(){
     var backups=JSON.parse(localStorage.getItem('basta_backups')||'[]');
     // מצב קטן משמעותית מהגיבוי הקודם — כנראה נתונים שבורים, לא לגבות מעליו
     if(backups.length&&backups[0].orders&&backup.orders.length<backups[0].orders.length*0.8)return;
-    localStorage.setItem('basta_last_backup_ts',String(nowTs));
-    backups.unshift(backup);
-    if(backups.length>10)backups=backups.slice(0,10);
-    localStorage.setItem('basta_backups',JSON.stringify(backups));
+    try{localStorage.setItem('basta_last_backup_ts',String(nowTs));}catch(e){}
+    // גיבוי מקומי קטן (2 בלבד) כדי לא לאכול את המקום של הנתונים הראשיים; הגיבויים המלאים בענן.
+    // נכשל? מוותרים עליו, אבל הגיבוי לענן ממשיך.
+    try{
+      backups.unshift(backup);
+      localStorage.setItem('basta_backups',JSON.stringify(backups.slice(0,2)));
+    }catch(e){try{localStorage.removeItem('basta_backups');}catch(e2){}}
     // שמור גם ב-Firebase (בנפרד מהמידע הראשי)
     var backupKey=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
     var fbBackupUrl='https://basta-615d3-default-rtdb.firebaseio.com/basta_backups/'+backupKey+'.json';
@@ -2650,7 +2653,14 @@ function startPolling(){
 }
 
 function saveToLocalStorage(){
-  try{localStorage.setItem('basta_data',JSON.stringify({clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices}));}catch(e){}
+  var payload;
+  try{payload=JSON.stringify({clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices});}catch(e){return;}
+  try{localStorage.setItem('basta_data',payload);}
+  catch(e){
+    // נגמר המקום במכשיר: מוחקים את הגיבויים המקומיים (הגיבויים בענן נשארים) ומנסים שוב
+    try{localStorage.removeItem('basta_backups');localStorage.setItem('basta_data',payload);}
+    catch(e2){console.warn('localStorage is full, local copy not updated');}
+  }
 }
 function loadFromLocalStorage(){
   try{
@@ -2680,7 +2690,8 @@ document.addEventListener('DOMContentLoaded',function(){
   if(modal)modal.style.display='none';
   loadFromLocalStorage();
   updateSyncStatus('saving');
-  // First sync from Firebase
+  // First sync from Firebase (עם ניסיונות חוזרים כשהרשת עוד לא מוכנה)
+  function startupLoad(attempt){
   fetch(DB_URL)
     .then(function(r){return r.json();})
     .then(function(d){
@@ -2718,7 +2729,10 @@ document.addEventListener('DOMContentLoaded',function(){
       console.warn('Firebase unreachable, using local data');
       updateSyncStatus('offline');
       fbInitialized=false;
+      if(attempt<8)setTimeout(function(){startupLoad(attempt+1);},4000);
     });
+  }
+  startupLoad(0);
 });
 </script>
 
