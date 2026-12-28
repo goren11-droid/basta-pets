@@ -31,7 +31,10 @@ button:disabled{opacity:.5}
 <h2>המצב הנוכחי בענן (Firebase)</h2>
 <div id="cur"><div class="card">טוען...</div></div>
 
-<h2>גיבויים בענן</h2>
+<h2>גיבויי שרת (כל 6 שעות, נשמרים חודש)</h2>
+<div id="srv"><div class="card">טוען...</div></div>
+
+<h2>גיבויים בענן (מהאפליקציה)</h2>
 <div id="fb"><div class="card">טוען...</div></div>
 
 <h2>גיבויים במכשיר הזה</h2>
@@ -138,6 +141,26 @@ async function load(){
     $('cur').textContent='';
     addCard($('cur'),'עכשיו בענן',cur?line(summarize(cur))+' · עודכן: '+fmtTs(cur.ts):'אין נתונים',false,null);
   }catch(e){$('cur').innerHTML='<div class="card">שגיאה בטעינה: '+e.message+'</div>';}
+
+  try{
+    const meta=await (await fetch(DB+'/basta_snapshots_meta.json')).json()||{};
+    const keys=Object.keys(meta).sort().reverse();
+    const items=keys.map(k=>({k,sum:Object.assign({withInv:0},meta[k]),ts:meta[k].ts}));
+    const best=pickBest(items);
+    $('srv').textContent='';
+    if(!items.length)$('srv').innerHTML='<div class="card">עדיין אין גיבויי שרת (הראשון ייווצר בדקות הקרובות אחרי הפריסה)</div>';
+    items.slice(0,30).forEach((it,i)=>{
+      addCard($('srv'),fmtTs(it.ts),line(it.sum),i===best,async btn=>{
+        btn.disabled=true;msg('טוען גיבוי...');
+        try{
+          const snap=await (await fetch(DB+'/basta_snapshots/'+it.k+'.json')).json();
+          btn.disabled=false;
+          if(!snap)return msg('❌ הגיבוי ריק','err');
+          restore(snap,'גיבוי שרת מ-'+fmtTs(it.ts),btn);
+        }catch(e){btn.disabled=false;msg('❌ '+e.message,'err');}
+      });
+    });
+  }catch(e){$('srv').innerHTML='<div class="card">שגיאה בטעינה: '+e.message+'</div>';}
 
   try{
     const all=await (await fetch(DB+'/basta_backups.json')).json()||{};

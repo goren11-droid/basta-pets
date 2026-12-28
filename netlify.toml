@@ -6,3 +6,6 @@
   from = "/api/sb"
   to = "/.netlify/functions/sb"
   status = 200
+
+[functions."scheduled-backup"]
+  schedule = "0 */6 * * *"
