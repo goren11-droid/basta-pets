@@ -90,13 +90,25 @@ $('api').onclick=async()=>{
   try{
     const a=await sb('/Login/authenticate',{clientId:SB_CLIENT_ID,password:SB_PASSWORD});
     const tok=a.token||(a.result&&a.result.token);if(!tok)throw new Error('התחברות נכשלה: '+JSON.stringify(a).slice(0,200));
-    let docs=[],page=1,total=1;
-    while(docs.length<total&&page<60){
-      const rs=await sb('/Documents/search',{fromDate:$('d1').value+'T00:00:00',toDate:$('d2').value+'T23:59:59',page,amountPerPage:100,providerUserToken:SB_USER_TOKEN},tok);
-      const res=rs.result||rs;const items=res.items||[];total=res.totalItemCount||items.length;docs=docs.concat(items);page++;if(!items.length)break;}
+    const d1=$('d1').value,d2=$('d2').value;
+    const variants=[
+      {fromDate:d1+'T00:00:00',toDate:d2+'T23:59:59'},
+      {fromDate:d1,toDate:d2},
+      {fromDate:d1+'T00:00:00.000Z',toDate:d2+'T23:59:59.000Z'},
+      {createdFromDate:d1+'T00:00:00',createdToDate:d2+'T23:59:59'},
+      {}];
+    let docs=[],raws=[];
+    for(const v of variants){
+      docs=[];let page=1,total=1;
+      while(docs.length<total&&page<60){
+        const rs=await sb('/Documents/search',Object.assign({},v,{page,amountPerPage:100,providerUserToken:SB_USER_TOKEN}),tok);
+        if(page===1)raws.push(JSON.stringify(v)+' => '+JSON.stringify(rs).slice(0,300));
+        const res=rs.result||rs;const items=res.items||[];total=res.totalItemCount||items.length;docs=docs.concat(items);page++;if(!items.length)break;}
+      if(docs.length)break;}
+    if(!docs.length)throw new Error('לא חזרו מסמכים. תשובות גולמיות:\n'+raws.join('\n'));
     window._docs=docs;
     plan=ImportLogic.buildApiImport(docs,cloud);plan.api=true;showApiPreview();
-  }catch(e){$('preview').innerHTML='<div class="card bad">'+esc(e.message)+'</div>';}
+  }catch(e){$('preview').innerHTML='<div class="card bad" style="white-space:pre-wrap;direction:ltr;font-size:12px">'+esc(e.message)+'</div>';}
   b.disabled=false;b.textContent='שלוף מסמארטבי';
 };
 function showApiPreview(){
