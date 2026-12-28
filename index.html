@@ -2404,6 +2404,7 @@ let syncTimer = null;
 let pollTimer = null;
 let fbInitialized = false;
 let lastSyncTime = 0;
+let forcePush = false; // רק שחזור גיבוי יזום עוקף את בדיקות ההגנה
 
 function updateSyncStatus(s){
   var el=document.getElementById('sync-status');
@@ -2416,18 +2417,25 @@ function updateSyncStatus(s){
 
 function saveBackup(){
   try{
-    var backup={clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices,ts:Date.now()};
+    // לא יותר מגיבוי אחד ב-30 דקות, כדי שהגיבויים התקינים לא יידחקו החוצה מהר
+    var nowTs=Date.now();
+    var lastTs=parseInt(localStorage.getItem('basta_last_backup_ts')||'0',10);
+    if(nowTs-lastTs<30*60*1000)return;
+    var backup={clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices,ts:nowTs};
     // שמור ב-localStorage
     var backups=JSON.parse(localStorage.getItem('basta_backups')||'[]');
+    // מצב קטן משמעותית מהגיבוי הקודם — כנראה נתונים שבורים, לא לגבות מעליו
+    if(backups.length&&backups[0].orders&&backup.orders.length<backups[0].orders.length*0.8)return;
+    localStorage.setItem('basta_last_backup_ts',String(nowTs));
     backups.unshift(backup);
-    if(backups.length>5)backups=backups.slice(0,5);
+    if(backups.length>10)backups=backups.slice(0,10);
     localStorage.setItem('basta_backups',JSON.stringify(backups));
     // שמור גם ב-Firebase (בנפרד מהמידע הראשי)
     var backupKey=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
     var fbBackupUrl='https://basta-615d3-default-rtdb.firebaseio.com/basta_backups/'+backupKey+'.json';
     var slim={ts:backup.ts,orders_count:orders.length,clients_count:clients.length,orders:orders,clients:clients,products:products};
     fetch(fbBackupUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(slim)}).catch(function(){});
-    // מחק גיבויים ישנים מFirebase — שמור 5 אחרונים
+    // מחק גיבויים ישנים מFirebase — שמור 40 אחרונים
     cleanOldFirebaseBackups();
   }catch(e){}
 }
@@ -2437,9 +2445,10 @@ function cleanOldFirebaseBackups(){
     .then(function(r){return r.json();})
     .then(function(keys){
       if(!keys)return;
-      var sorted=Object.keys(keys).sort();
-      if(sorted.length<=5)return;
-      var toDelete=sorted.slice(0,sorted.length-5);
+      // גיבויי "לפני שחזור" (-PRE) לא נמחקים אוטומטית
+      var sorted=Object.keys(keys).filter(function(k){return k.slice(-4)!=='-PRE';}).sort();
+      if(sorted.length<=40)return;
+      var toDelete=sorted.slice(0,sorted.length-40);
       toDelete.forEach(function(k){
         fetch('https://basta-615d3-default-rtdb.firebaseio.com/basta_backups/'+k+'.json',{method:'DELETE'}).catch(function(){});
       });
@@ -2468,7 +2477,7 @@ function loadBackupList(){
       // גיבויים מ-Firebase
       if(fbKeys.length>0){
         html+='<div style="font-size:11px;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px">☁️ גיבויים ב-Firebase</div>';
-        fbKeys.slice(0,5).forEach(function(k,i){
+        fbKeys.slice(0,15).forEach(function(k,i){
           var dateStr=k.replace('T',' ').replace(/-/g,function(m,o){return o<10?'/':o<13?'/':' ';}).slice(0,16);
           html+='<div style="border:1px solid #dbeafe;border-radius:10px;padding:12px;background:#eff6ff;cursor:pointer" onclick="restoreFromFirebase(\''+k+'\')">'
             +'<div style="display:flex;align-items:center;justify-content:space-between">'
@@ -2556,7 +2565,7 @@ function applyBackup(b){
   if(b.bizSettings)bizSettings=b.bizSettings;
   if(b.invoices)invoices=b.invoices;
   saveToLocalStorage();
-  lastSyncTime=0; // כפה סנכרון לFirebase
+  forcePush=true; // שחזור יזום — עוקף את בדיקות ההגנה
   syncToFirebase();
   renderAll();
 }
@@ -2565,20 +2574,34 @@ function syncToFirebase(){
   clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){
     isSyncing=true;
-    saveBackup();
     updateSyncStatus('saving');
     // בדוק שה-Firebase לא חדש יותר מאיתנו לפני PUT
-    fetch(DB_URL+'?shallow=true')
-      .then(function(r){return r.json();})
-      .then(function(remote){
-        var remoteTs=remote&&remote.ts?remote.ts:0;
-        if(remoteTs>lastSyncTime&&lastSyncTime>0){
-          // Firebase חדש יותר — מכשיר אחר עדכן — לא לדרוס!
-          console.warn('Firebase newer than local, skipping PUT to prevent data loss');
-          isSyncing=false;
-          updateSyncStatus('offline');
-          return;
+    var FB_BASE=DB_URL.replace('.json','');
+    // shallow=true מחזיר true במקום הערך עצמו, לכן קוראים את ts ישירות
+    Promise.all([
+      fetch(FB_BASE+'/ts.json').then(function(r){return r.json();}),
+      fetch(FB_BASE+'/orders.json?shallow=true').then(function(r){return r.json();})
+    ])
+      .then(function(res){
+        var remoteTs=Number(res[0])||0;
+        var remoteCount=res[1]&&typeof res[1]==='object'?Object.keys(res[1]).length:0;
+        var force=forcePush;forcePush=false;
+        if(!force){
+          // בענן יש גרסה חדשה יותר, או שהמכשיר הזה מעולם לא נטען מהענן — לא לדרוס!
+          var stale=remoteTs>lastSyncTime;
+          // המקומי קטן משמעותית ממה שבענן — כנראה מכשיר ישן
+          var shrunk=remoteCount>50&&orders.length<remoteCount*0.8;
+          if(stale||shrunk){
+            console.warn('Skipping PUT to prevent data loss',{remoteTs:remoteTs,lastSyncTime:lastSyncTime,remoteCount:remoteCount,local:orders.length});
+            isSyncing=false;
+            updateSyncStatus('offline');
+            alert('⚠️ המכשיר הזה לא היה מסונכרן עם הענן, ולכן לא שמרתי ממנו כדי לא לדרוס נתונים חדשים יותר.\n\nטוען עכשיו את הנתונים העדכניים מהענן. בדוק שהשינוי האחרון שעשית נשמר.');
+            lastSyncTime=0; // מכריח את המשיכה לאמץ את מה שבענן
+            pollFirebase();
+            return;
+          }
         }
+        saveBackup(); // מגבים רק מצב שעבר את בדיקות ההגנה
         var data={clients:clients,orders:orders,products:products,historicalMonths:historicalMonths,yearSettings:yearSettings,invoiceCounter:invoiceCounter,bizSettings:bizSettings,invoices:invoices,ts:Date.now()};
         fetch(DB_URL,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
           .then(function(r){

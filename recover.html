@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שחזור נתונים</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:-apple-system,Arial,sans-serif;background:#f5f5f4;margin:0;padding:16px;color:#1c1917;max-width:640px;margin-inline:auto}
+h1{font-size:20px;margin:6px 0 4px}
+h2{font-size:14px;margin:22px 0 8px;color:#57534e}
+.card{background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:8px}
+.card.best{border:2px solid #16a34a;background:#f0fdf4}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.t{font-weight:700;font-size:14px}
+.s{font-size:12px;color:#57534e;margin-top:3px;line-height:1.5}
+.tag{display:inline-block;background:#16a34a;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-inline-start:6px}
+button{border:none;border-radius:9px;padding:9px 16px;font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;background:#1e40af;color:#fff;white-space:nowrap}
+button:disabled{opacity:.5}
+#msg{white-space:pre-line;margin:12px 0;padding:10px 12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;font-weight:600;display:none}
+#msg.ok{background:#f0fdf4;color:#166534}
+#msg.err{background:#fef2f2;color:#991b1b}
+.note{font-size:12px;color:#78716c;line-height:1.6}
+</style>
+</head>
+<body>
+<h1>שחזור נתונים — באסטה</h1>
+<div class="note">הדף הזה לא פותח את האפליקציה ולא מסנכרן כלום. הוא רק מציג מה יש בענן ובמכשיר, ומשחזר אחרי אישור שלך. לפני כל שחזור נשמר עותק של המצב הנוכחי (גיבוי שמסתיים ב-PRE), כך שאפשר לבטל.</div>
+<div id="msg"></div>
+
+<h2>המצב הנוכחי בענן (Firebase)</h2>
+<div id="cur"><div class="card">טוען...</div></div>
+
+<h2>גיבויים בענן</h2>
+<div id="fb"><div class="card">טוען...</div></div>
+
+<h2>גיבויים במכשיר הזה</h2>
+<div id="loc"><div class="card">טוען...</div></div>
+
+<script>
+const DB='https://basta-615d3-default-rtdb.firebaseio.com';
+const $=id=>document.getElementById(id);
+const toArr=x=>!x?[]:(Array.isArray(x)?x:Object.values(x)).filter(Boolean);
+
+// מחזיר {y,m,d} מתאריך בפורמט dd/mm/yyyy או yyyy-mm-dd
+function parseDate(v){
+  const s=String(v||'').trim();
+  let m=s.match(/^(\d{4})[\/.-](\d{1,2})[\/.-](\d{1,2})/);
+  if(m)return{y:+m[1],m:+m[2],d:+m[3]};
+  m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2}|\d{4})$/);
+  if(m)return{y:m[3].length===2?2000+(+m[3]):+m[3],m:+m[2],d:+m[1]};
+  return null;
+}
+function summarize(snap){
+  const orders=toArr(snap&&snap.orders);
+  let nov=0,dec=0,latest=0,latestStr='';
+  orders.forEach(o=>{
+    const p=parseDate(o.date);
+    if(!p)return;
+    if(p.y===2026&&p.m===11)nov++;
+    if(p.y===2026&&p.m===12)dec++;
+    const k=p.y*10000+p.m*100+p.d;
+    if(k>latest){latest=k;latestStr=String(p.d).padStart(2,'0')+'/'+String(p.m).padStart(2,'0')+'/'+p.y;}
+  });
+  return{orders:orders.length,clients:toArr(snap&&snap.clients).length,nov,dec,latest,latestStr,
+         withInv:orders.filter(o=>o.invoiceNum).length};
+}
+function fmtTs(ts){
+  if(!ts)return 'ללא תאריך';
+  const d=new Date(ts);
+  return d.toLocaleDateString('he-IL')+' '+d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
+}
+function line(sum){
+  return sum.orders+' הזמנות · נובמבר '+sum.nov+' · דצמבר '+sum.dec+' · '+sum.clients+' לקוחות · הזמנה אחרונה: '+(sum.latestStr||'—');
+}
+function msg(t,cls){const m=$('msg');m.style.display='block';m.className=cls||'';m.textContent=t;}
+
+function addCard(parent,title,sub,best,onRestore){
+  const c=document.createElement('div');c.className='card'+(best?' best':'');
+  const r=document.createElement('div');r.className='row';
+  const left=document.createElement('div');
+  const t=document.createElement('div');t.className='t';t.textContent=title;
+  if(best){const g=document.createElement('span');g.className='tag';g.textContent='מומלץ';t.appendChild(g);}
+  const s=document.createElement('div');s.className='s';s.textContent=sub;
+  left.appendChild(t);left.appendChild(s);r.appendChild(left);
+  if(onRestore){
+    const b=document.createElement('button');b.textContent='שחזר';
+    b.onclick=()=>onRestore(b);
+    r.appendChild(b);
+  }
+  c.appendChild(r);parent.appendChild(c);
+}
+
+// מסמן את הגיבוי עם ההזמנה האחרונה הכי חדשה (ובשוויון — הכי הרבה הזמנות)
+function pickBest(items){
+  let best=-1,bk=-1,bo=-1;
+  items.forEach((it,i)=>{
+    if(it.sum.latest>bk||(it.sum.latest===bk&&it.sum.orders>bo)){best=i;bk=it.sum.latest;bo=it.sum.orders;}
+  });
+  return best;
+}
+
+async function restore(snap,label,btn){
+  const sum=summarize(snap);
+  if(!confirm('לשחזר '+label+'?\n\n'+line(sum)+'\n\nההזמנות, הלקוחות והמוצרים בענן יוחלפו בגיבוי הזה. לפני כן יישמר עותק של המצב הנוכחי.'))return;
+  btn.disabled=true;
+  try{
+    msg('שומר עותק של המצב הנוכחי...');
+    const cur=await (await fetch(DB+'/basta.json')).json();
+    if(cur){
+      const key=new Date().toISOString().replace(/[:.]/g,'-').slice(0,19)+'-PRE';
+      const body=Object.assign({},cur,{orders_count:toArr(cur.orders).length,clients_count:toArr(cur.clients).length,ts:Date.now()});
+      const r=await fetch(DB+'/basta_backups/'+key+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(!r.ok)throw new Error('שמירת העותק נכשלה (HTTP '+r.status+') — לא שוחזר כלום');
+    }
+    msg('משחזר...');
+    const patch={ts:Date.now()};
+    const o=toArr(snap.orders),c=toArr(snap.clients),p=toArr(snap.products);
+    if(o.length)patch.orders=o;
+    if(c.length)patch.clients=c;
+    if(p.length)patch.products=p;
+    if(!patch.orders)throw new Error('בגיבוי הזה אין הזמנות — לא שוחזר כלום');
+    const r2=await fetch(DB+'/basta.json',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(patch)});
+    if(!r2.ok)throw new Error('השחזור נכשל (HTTP '+r2.status+')');
+    const after=summarize(await (await fetch(DB+'/basta.json')).json());
+    msg('✅ שוחזר. עכשיו בענן: '+line(after)+'\nהמכשירים יתעדכנו תוך כ-15 שניות מהפתיחה של האפליקציה.','ok');
+    load();
+  }catch(e){
+    msg('❌ '+e.message,'err');
+    btn.disabled=false;
+  }
+}
+
+async function load(){
+  // המצב הנוכחי + גיבויי ענן
+  try{
+    const cur=await (await fetch(DB+'/basta.json')).json();
+    $('cur').textContent='';
+    addCard($('cur'),'עכשיו בענן',cur?line(summarize(cur))+' · עודכן: '+fmtTs(cur.ts):'אין נתונים',false,null);
+  }catch(e){$('cur').innerHTML='<div class="card">שגיאה בטעינה: '+e.message+'</div>';}
+
+  try{
+    const all=await (await fetch(DB+'/basta_backups.json')).json()||{};
+    const keys=Object.keys(all).sort().reverse();
+    const items=keys.map(k=>({k,snap:all[k],sum:summarize(all[k])}));
+    const best=pickBest(items);
+    $('fb').textContent='';
+    if(!items.length)$('fb').innerHTML='<div class="card">אין גיבויים בענן</div>';
+    items.forEach((it,i)=>{
+      const pre=it.k.slice(-4)==='-PRE';
+      addCard($('fb'),(pre?'עותק לפני שחזור · ':'')+fmtTs(it.snap&&it.snap.ts),line(it.sum),i===best,
+        btn=>restore(it.snap,'גיבוי מ-'+fmtTs(it.snap&&it.snap.ts),btn));
+    });
+  }catch(e){$('fb').innerHTML='<div class="card">שגיאה בטעינה: '+e.message+'</div>';}
+
+  // גיבויים מקומיים של המכשיר הזה (אותו אתר כמו האפליקציה, לכן אותו localStorage)
+  try{
+    const list=JSON.parse(localStorage.getItem('basta_backups')||'[]');
+    const items=list.map(b=>({snap:b,sum:summarize(b)}));
+    const best=pickBest(items);
+    $('loc').textContent='';
+    if(!items.length)$('loc').innerHTML='<div class="card">אין גיבויים מקומיים במכשיר הזה</div>';
+    items.forEach((it,i)=>addCard($('loc'),fmtTs(it.snap.ts),line(it.sum),i===best,
+      btn=>restore(it.snap,'גיבוי מקומי מ-'+fmtTs(it.snap.ts),btn)));
+  }catch(e){$('loc').innerHTML='<div class="card">שגיאה: '+e.message+'</div>';}
+}
+load();
+</script>
+</body>
+</html>
