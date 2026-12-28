@@ -13,6 +13,8 @@ input[type=file]{width:100%;font-size:16px}small{color:#555}table{width:100%;bor
 <div class="card" id="cloud">טוען את מצב הענן…</div>
 <div class="card"><b>1. בחר את קובץ הייצוא (XLSX) מסמארטבי</b><br><small>כל המסמכים מ-3.12 ועד היום</small><br><br>
 <input type="file" id="f" accept=".xlsx,.xls"></div>
+<div class="card"><b>או: שליפה ישירה מסמארטבי (עם פירוט מוצרים, עיר וכתובת)</b><br><small>מומלץ. מעדכן גם הזמנות שכבר נכנסו כשורה אחת.</small><br><br>
+מתאריך <input type="date" id="d1" value="2026-12-01"> עד <input type="date" id="d2"><button id="api">שלוף מסמארטבי</button></div>
 <div id="preview"></div>
 <div id="log"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -73,6 +75,63 @@ async function commit(){
     if(!r.ok)throw new Error('כתיבה נכשלה HTTP '+r.status);
     const chk=await jget('/orders?shallow=true');const n=Object.keys(chk||{}).length;
     log('✅ הסתיים. בענן עכשיו '+n+' הזמנות ('+(n-cur.orders.length)+' נוספו).<br><b>סגור את האפליקציה לגמרי בטלפון ופתח מחדש.</b>');
+  }catch(e){log('❌ '+esc(e.message)+' — לא נמחק כלום; אפשר לנסות שוב.');btn.disabled=false;}
+}
+
+const SB_CLIENT_ID='a2ab94dd-23e6-4d50-b325-a0f31c65666b',SB_PASSWORD='DpiLoYicZvprmxKhmR74',SB_USER_TOKEN='94864787-bec8-4deb-a3ee-eb6101462866';
+async function sb(path,body,token){
+  const r=await fetch('/.netlify/functions/sb?path='+encodeURIComponent(path),{method:'POST',headers:Object.assign({'Content-Type':'application/json'},token?{Authorization:'Bearer '+token}:{}),body:JSON.stringify(body)});
+  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j=t}
+  if(!r.ok)throw new Error('סמארטבי HTTP '+r.status+' '+String(t).slice(0,300));return j;}
+$('d2').value=new Date().toISOString().slice(0,10);
+$('api').onclick=async()=>{
+  if(!cloud){alert('הענן עוד לא נטען');return;}
+  const b=$('api');b.disabled=true;b.textContent='שולף…';
+  try{
+    const a=await sb('/Login/authenticate',{clientId:SB_CLIENT_ID,password:SB_PASSWORD});
+    const tok=a.token||(a.result&&a.result.token);if(!tok)throw new Error('התחברות נכשלה: '+JSON.stringify(a).slice(0,200));
+    let docs=[],page=1,total=1;
+    while(docs.length<total&&page<60){
+      const rs=await sb('/Documents/search',{fromDate:$('d1').value+'T00:00:00',toDate:$('d2').value+'T23:59:59',page,amountPerPage:100,providerUserToken:SB_USER_TOKEN},tok);
+      const res=rs.result||rs;const items=res.items||[];total=res.totalItemCount||items.length;docs=docs.concat(items);page++;if(!items.length)break;}
+    window._docs=docs;
+    plan=ImportLogic.buildApiImport(docs,cloud);plan.api=true;showApiPreview();
+  }catch(e){$('preview').innerHTML='<div class="card bad">'+esc(e.message)+'</div>';}
+  b.disabled=false;b.textContent='שלוף מסמארטבי';
+};
+function showApiPreview(){
+  const s=plan.stats,um=Object.keys(plan.unmatched);
+  $('preview').innerHTML='<div class="card ok"><b>תצוגה מקדימה (עדיין לא נכתב כלום)</b><br>נשלפו '+s.docs+' מסמכים, '+s.credits+' זיכויים (לא נכללים)<br>'+
+   'הזמנות חדשות: <b>'+plan.newOrders.length+'</b> (₪'+s.revenue+')<br>הזמנות קיימות שיקבלו פירוט מוצרים: <b>'+s.upgraded+'</b><br>לקוחות חדשים: '+plan.newClients.length+' · יתעדכנו עיר/כתובת ל-'+plan.clientFix.length+' קיימים<br>'+
+   'שורות מוצר: '+s.lines+', עלות מהקטלוג ב-'+s.matched+'</div>'+
+   (um.length?'<div class="card warn"><b>מוצרים שלא בקטלוג – ייפתח להם כרטיס. אפשר למלא עלות כאן:</b><table>'+um.map(k=>'<tr><td>'+esc(k)+' <small>('+plan.unmatched[k]+')</small></td><td><input class="cst" data-k="'+esc(k).replace(/"/g,'&quot;')+'" type="number" inputmode="decimal" placeholder="עלות" style="width:80px;font-size:16px"></td></tr>').join('')+'</table></div>':'')+
+   '<button id="go">הוסף/עדכן בענן (נשמר קודם גיבוי מלא)</button>';
+  $('go').onclick=commitApi;}
+async function commitApi(){
+  const btn=$('go');btn.disabled=true;const log=m=>$('log').insertAdjacentHTML('beforeend','<div class="card">'+m+'</div>');
+  try{
+    const costs={};document.querySelectorAll('.cst').forEach(i=>{const v=parseFloat(i.value);if(v>0)costs[i.dataset.k]=v;});
+    const fix=it=>{if(!it.cost&&costs[it.name]!=null)it.cost=costs[it.name];};
+    plan.newOrders.forEach(o=>{o.items.forEach(fix);o.totalCost=o.items.reduce((a,i)=>a+i.cost*i.quantity,0);});
+    const fresh=(await jget(''))||{};
+    const key=new Date().toISOString().replace(/[:.]/g,'-')+'-PRE';
+    let r=await fetch(FB+'_backups/'+key+'.json',{method:'PUT',body:JSON.stringify(fresh)});
+    if(!r.ok)throw new Error('גיבוי נכשל HTTP '+r.status);
+    log('✅ גיבוי נשמר: '+key);
+    const cur={orders:fresh.orders?Object.values(fresh.orders):[],clients:fresh.clients?Object.values(fresh.clients):[],products:fresh.products?Object.values(fresh.products):[]};
+    const up={};plan.upgrades.forEach(u=>{u.items.forEach(fix);up[u.invoiceNum]=u;});
+    cur.orders.forEach(o=>{const u=up[String(o.invoiceNum)];if(u&&/^sb/.test(String(o.id))&&!o.detailed){o.items=u.items;o.totalCost=u.items.reduce((a,i)=>a+i.cost*i.quantity,0);o.detailed=true;}});
+    const orders=ImportLogic.mergeOrders(cur.orders,plan.newOrders.filter(o=>!cur.orders.some(c=>String(c.invoiceNum)===o.invoiceNum)));
+    const have=new Set(cur.clients.map(c=>String(c.name||'').trim()));
+    const fixBy={};plan.clientFix.forEach(f=>fixBy[f.name]=f);
+    cur.clients.forEach(c=>{const f=fixBy[String(c.name||'').trim()];if(f){if(!c.city)c.city=f.city;if(!c.address)c.address=f.address;}});
+    const clients=cur.clients.concat(plan.newClients.filter(c=>!have.has(c.name)).map(c=>Object.assign({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)},c)));
+    const haveP=new Set(cur.products.map(x=>x.name));
+    const newProds=Object.keys(plan.unmatched).filter(k=>!haveP.has(k)).map(k=>({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:k,sku:'',price:0,cost:costs[k]||0}));
+    const put=async(k,v)=>{const x=await fetch(FB+'/'+k+'.json',{method:'PUT',body:JSON.stringify(v)});if(!x.ok)throw new Error('כתיבת '+k+' נכשלה HTTP '+x.status);};
+    if(newProds.length)await put('products',cur.products.concat(newProds));
+    await put('clients',clients);await put('orders',orders);await put('ts',Date.now());
+    log('✅ הסתיים. הזמנות בענן: '+orders.length+' (חדשות '+(orders.length-cur.orders.length)+', עודכנו '+Object.keys(up).length+').<br><b>סגור את האפליקציה בטלפון לגמרי ופתח מחדש.</b>');
   }catch(e){log('❌ '+esc(e.message)+' — לא נמחק כלום; אפשר לנסות שוב.');btn.disabled=false;}
 }
 load();

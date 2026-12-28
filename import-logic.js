@@ -125,7 +125,81 @@
       .map(x => x.o);
   }
 
-  const api = { n, norm, tokens, matchProduct, dateKey, paymentOf, buildImport, mergeOrders };
+
+  // ---- ייבוא ישיר מה-API של סמארטבי (עם פירוט מוצרים) ----
+  function fmtDate(d) {
+    const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return m[3] + '/' + m[2] + '/' + m[1];
+    return String(d || '').trim();
+  }
+  function apiPayment(rd) {
+    rd = rd || {};
+    const other = (rd.otherItems && rd.otherItems[0] && String(rd.otherItems[0].description || '').split(':')[0].trim()) || '';
+    if (other === 'טרם שולם' || n(rd.totalPaid) < 0.005) return { method: 'טרם שולם', paid: false };
+    const c = [['מזומן', n(rd.totalCash)], ['אשראי', n(rd.totalCreditCards)], ['העברה בנקאית', n(rd.totalWireTransfers)],
+      [other === 'ביט' || other === 'פייבוקס' ? other : (other || 'אחר'), n(rd.totalOther)]];
+    c.sort((a, b) => b[1] - a[1]);
+    return { method: c[0][0], paid: true };
+  }
+  const isCreditDoc = d => n(d.invoiceDetails && d.invoiceDetails.total) < 0 || /credit|זיכוי/i.test(String(d.docType));
+
+  // docs: מערך מסמכים מ-/Documents/search. מחזיר הזמנות חדשות + עדכון פירוט להזמנות קיימות שנוצרו בייבוא
+  function buildApiImport(docs, cloud) {
+    const byInv = {};
+    cloud.orders.forEach(o => { if (o.invoiceNum) byInv[String(o.invoiceNum)] = o; });
+    const clientBy = {};
+    cloud.clients.forEach(c => { clientBy[String(c.name || '').trim()] = c; });
+    const stats = { docs: docs.length, credits: 0, alreadyThere: 0, upgraded: 0, revenue: 0, matched: 0, lines: 0 };
+    const newOrders = [], upgrades = [], newClients = [], clientFix = [], unmatched = {}, seen = new Set();
+
+    docs.forEach(d => {
+      if (isCreditDoc(d)) { stats.credits++; return; }
+      if (d.isDraft) return;
+      const num = String(d.index || '').trim();
+      if (!num) return;
+      const items = ((d.documentItems && d.documentItems.paymentItems) || []).filter(i => i && (i.description || n(i.pricePerUnit)));
+      if (!items.length) return;
+      const out = items.map(i => {
+        const name = String(i.description || 'מוצר').trim();
+        const m = matchProduct(name, cloud.products);
+        const cost = m ? n(m.product.cost) : 0;
+        stats.lines++; if (m) stats.matched++; else unmatched[name] = (unmatched[name] || 0) + 1;
+        const it = { name, price: Math.round(n(i.pricePerUnit) * 100) / 100, quantity: n(i.quantity) || 1, cost };
+        if (m && m.product.id) it.productId = m.product.id;
+        return it;
+      });
+      const total = Math.round(n(d.invoiceDetails && d.invoiceDetails.total) * 100) / 100;
+      const totalCost = out.reduce((a, i) => a + i.cost * i.quantity, 0);
+      const cu = d.customer || {};
+      const name = String(cu.name || '').trim();
+      const ex = byInv[num];
+      if (ex) {
+        if (/^sb/.test(String(ex.id)) && !ex.detailed) {
+          upgrades.push({ invoiceNum: num, items: out, totalCost, hasMissing: out.some(i => !i.cost) });
+          stats.upgraded++;
+        } else stats.alreadyThere++;
+      } else if (!seen.has(num)) {
+        seen.add(num);
+        const pay = apiPayment(d.receiptDetails);
+        newOrders.push({
+          id: 'sb' + num, clientName: name, date: fmtDate(d.docDate || d.creationDate), invoiceNum: num,
+          invoiceSent: true, isPaid: pay.paid, isSupplied: true, paymentMethod: pay.method,
+          total, totalCost, items: out, createdAt: Date.now(), detailed: true
+        });
+        stats.revenue += total;
+      }
+      if (name) {
+        const c = clientBy[name];
+        if (!c && !newClients.some(x => x.name === name)) newClients.push({ name, phone: String(cu.mainPhone || '').trim(), city: String(cu.cityName || '').trim(), address: String(cu.address || '').trim(), active: true });
+        else if (c && ((!c.city && cu.cityName) || (!c.address && cu.address)) && !clientFix.some(x => x.name === name))
+          clientFix.push({ name, city: String(cu.cityName || '').trim(), address: String(cu.address || '').trim() });
+      }
+    });
+    stats.revenue = Math.round(stats.revenue * 100) / 100;
+    return { newOrders, upgrades, newClients, clientFix, unmatched, stats };
+  }
+
+  const api = { buildApiImport, fmtDate, n, norm, tokens, matchProduct, dateKey, paymentOf, buildImport, mergeOrders };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ImportLogic = api;
 })(typeof window !== 'undefined' ? window : this);
