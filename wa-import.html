@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שחזור פירוט הזמנות</title>
+<style>
+body{font-family:system-ui,Arial;margin:0;padding:12px;background:#f5f6f8;color:#222;line-height:1.45}
+h1{font-size:19px}.card{background:#fff;border-radius:10px;padding:12px;margin:8px 0;box-shadow:0 1px 3px #0002}
+button{font-size:16px;padding:12px;border:0;border-radius:10px;background:#2563eb;color:#fff;width:100%;margin-top:8px}button:disabled{background:#9ca3af}
+.ok{background:#dcfce7}.warn{background:#fef3c7}.bad{background:#fee2e2}small{color:#555}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:3px;border-bottom:1px solid #eee;text-align:right;vertical-align:top}
+</style></head><body>
+<h1>שחזור פירוט הזמנות מ-WhatsApp</h1>
+<div id="info" class="card">טוען…</div><div id="preview"></div><div id="log"></div>
+<script src="import-logic.js"></script>
+<script>
+const FB='https://basta-615d3-default-rtdb.firebaseio.com/basta';
+const $=id=>document.getElementById(id);const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const L=ImportLogic;let plan=null,cloud=null;
+async function jget(p){const r=await fetch(FB+p+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+function parseItems(t){ // "שלום X סיכום הזמנה: a x1 — ₪300.00 b x4 — ₪180.00 סה"כ: ₪480.00"
+  const m=t.match(/סיכום הזמנה:?\s*(.*?)\s*סה"כ:\s*₪([\d.,]+)/);if(!m)return null;
+  const items=[];const re=/\s*•?\s*(.+?)\s+x(\d+)\s+—\s+₪([\d.,]+)/g;let x;
+  while((x=re.exec(m[1]))){const q=+x[2],line=L.n(x[3]);items.push({name:x[1].replace(/^[•\s]+/,'').trim(),quantity:q,price:Math.round(line/q*100)/100,line});}
+  const total=L.n(m[2]);const sum=Math.round(items.reduce((a,i)=>a+i.line,0)*100)/100;
+  return {items,total,ok:items.length>0&&Math.abs(sum-total)<0.02};}
+function build(data){
+  const byInv={};cloud.orders.forEach(o=>{if(o.invoiceNum)byInv[String(o.invoiceNum)]=o;});
+  const res={matched:[],noSummary:[],unpaired:[],bad:[],unmatchedProducts:{}};
+  const toMin=s=>{const m=s.match(/^(\d+)\.12 (\d+):(\d+)/);return m?(+m[1])*1440+(+m[2])*60+(+m[3]):0;};
+  for(const [chat,msgs] of Object.entries(data)){
+    const S=[],I=[];
+    msgs.forEach(t=>{const tm=toMin(t);
+      if(/סיכום הזמנה/.test(t)){const p=parseItems(t);if(p)S.push(Object.assign({t,tm,used:false},p));else res.bad.push({chat,t:t.slice(0,120)});}
+      const m=t.match(/חשבונית מס קבלה מספר (\d+)\s+סכום:\s*₪([\d.,]+)/);if(m)I.push({num:m[1],amount:L.n(m[2]),tm});});
+    I.sort((a,b)=>a.tm-b.tm);
+    I.forEach(inv=>{
+      const cands=S.filter(s=>!s.used&&s.ok&&Math.abs(s.total-inv.amount)<0.02&&s.tm<=inv.tm).sort((a,b)=>b.tm-a.tm);
+      const s=cands[0];
+      if(!s){res.noSummary.push({chat,num:inv.num,amount:inv.amount});return;}
+      s.used=true;res.matched.push({chat,num:inv.num,amount:inv.amount,s,order:byInv[inv.num]||null});});
+    S.filter(s=>!s.used&&s.ok).forEach(s=>res.unpaired.push({chat,s}));}
+  return res;}
+async function init(){
+  try{
+    const h=location.hash.slice(1);if(!h){$('info').textContent='אין נתונים בכתובת. הדף הזה נפתח אוטומטית מהכלי.';return;}
+    const data=JSON.parse(decodeURIComponent(escape(atob(h))));
+    const d=(await jget(''))||{};
+    cloud={orders:d.orders?Object.values(d.orders):[],clients:d.clients?Object.values(d.clients):[],products:d.products?Object.values(d.products):[]};
+    plan=build(data);
+    // costs
+    const um={};
+    plan.matched.forEach(m=>{m.items=m.s.items.map(i=>{const pr=L.matchProduct(i.name,cloud.products);const it={name:i.name,price:i.price,quantity:i.quantity,cost:pr?L.n(pr.product.cost):0};if(pr&&pr.product.id)it.productId=pr.product.id;if(!pr)um[i.name]=(um[i.name]||0)+1;return it;});});
+    plan.um=um;
+    const inCloud=plan.matched.filter(m=>m.order),notIn=plan.matched.filter(m=>!m.order);
+    const mismatch=inCloud.filter(m=>Math.abs(L.n(m.order.total)-m.amount)>0.02);
+    plan.apply=inCloud.filter(m=>Math.abs(L.n(m.order.total)-m.amount)<=0.02);
+    $('info').innerHTML='נקראו '+Object.keys(data).length+' צ\'אטים.<br>חשבוניות שהותאמו לסיכום הזמנה: <b>'+plan.matched.length+'</b> ('+plan.apply.length+' קיימות בענן ויתעדכנו בפירוט, '+notIn.length+' לא בענן, '+mismatch.length+' עם סכום שונה בענן)<br>חשבוניות בלי סיכום מתאים: '+plan.noSummary.length+' · סיכומים בלי חשבונית: '+plan.unpaired.length+' · סיכומים שלא נקראו: '+plan.bad.length;
+    const um2=Object.keys(um);
+    $('preview').innerHTML=
+     '<div class="card"><b>הזמנות שיתעדכנו</b><table>'+plan.apply.map(m=>'<tr><td>'+m.num+'</td><td>'+esc(m.order.clientName)+'</td><td>'+m.items.map(i=>esc(i.name)+' ×'+i.quantity+' ₪'+i.price+(i.cost?'':' ⚠')).join('<br>')+'</td></tr>').join('')+'</table></div>'+
+     (um2.length?'<div class="card warn"><b>מוצרים שלא בקטלוג – ייפתח להם כרטיס. אפשר למלא עלות (חלה על כל ההזמנות שלהם):</b><table>'+um2.map(k=>'<tr><td>'+esc(k)+' <small>('+um[k]+')</small></td><td><input class="cst" data-k="'+esc(k)+'" type="number" inputmode="decimal" placeholder="עלות" style="width:80px;font-size:16px"></td></tr>').join('')+'</table></div>':'')+
+     (mismatch.length?'<div class="card bad"><b>סכום שונה בין החשבונית בוואטסאפ להזמנה בענן (לא יעודכנו):</b><br>'+mismatch.map(m=>m.num+' '+esc(m.chat)+' וואטסאפ ₪'+m.amount+' / ענן ₪'+m.order.total).join('<br>')+'</div>':'')+
+     (notIn.length?'<div class="card warn"><b>חשבוניות שמופיעות בוואטסאפ ואינן בענן:</b><br>'+notIn.map(m=>m.num+' '+esc(m.chat)+' ₪'+m.amount).join('<br>')+'</div>':'')+
+     (plan.unpaired.length?'<div class="card warn"><b>סיכומי הזמנה בלי חשבונית (ייתכן הזמנות שלא נרשמו):</b><br>'+plan.unpaired.map(u=>esc(u.chat)+' — ₪'+u.s.total+' ('+esc(u.s.t.slice(0,16))+')').join('<br>')+'</div>':'')+
+     (plan.noSummary.length?'<div class="card"><small>חשבוניות בלי סיכום מתאים בוואטסאפ: '+plan.noSummary.map(x=>x.num).join(', ')+'</small></div>':'')+
+     '<button id="go">עדכן את ההזמנות בענן (נשמר קודם גיבוי מלא)</button>';
+    $('go').onclick=commit;
+  }catch(e){$('info').className='card bad';$('info').textContent='שגיאה: '+e.message;}
+}
+async function commit(){
+  const btn=$('go');btn.disabled=true;const log=m=>$('log').insertAdjacentHTML('beforeend','<div class="card">'+m+'</div>');
+  try{
+    const costs={};document.querySelectorAll('.cst').forEach(i=>{const v=parseFloat(i.value);if(v>0)costs[i.dataset.k]=v;});
+    const fresh=(await jget(''))||{};
+    const key=new Date().toISOString().replace(/[:.]/g,'-')+'-PRE';
+    let r=await fetch(FB+'_backups/'+key+'.json',{method:'PUT',body:JSON.stringify(fresh)});if(!r.ok)throw new Error('גיבוי נכשל HTTP '+r.status);
+    log('✅ גיבוי נשמר: '+key);
+    const orders=fresh.orders?Object.values(fresh.orders):[];const products=fresh.products?Object.values(fresh.products):[];
+    const upd={};plan.apply.forEach(m=>{upd[m.num]=m;});let n=0;
+    orders.forEach(o=>{const m=upd[String(o.invoiceNum)];if(!m||Math.abs(L.n(o.total)-m.amount)>0.02)return;
+      const items=m.items.map(i=>Object.assign({},i,{cost:i.cost||costs[i.name]||0}));
+      o.items=items;o.totalCost=items.reduce((a,i)=>a+i.cost*i.quantity,0);o.detailed=true;n++;});
+    const haveP=new Set(products.map(p=>p.name));
+    const newP=Object.keys(plan.um).filter(k=>!haveP.has(k)).map(k=>({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:k,sku:'',price:0,cost:costs[k]||0}));
+    const put=async(k,v)=>{const x=await fetch(FB+'/'+k+'.json',{method:'PUT',body:JSON.stringify(v)});if(!x.ok)throw new Error('כתיבת '+k+' נכשלה HTTP '+x.status);};
+    if(newP.length)await put('products',products.concat(newP));
+    await put('orders',orders);await put('ts',Date.now());
+    log('✅ עודכנו '+n+' הזמנות, נוצרו '+newP.length+' כרטיסי מוצר.<br><b>סגור את האפליקציה בטלפון לגמרי ופתח מחדש.</b>');
+  }catch(e){log('❌ '+esc(e.message)+' — לא נמחק כלום.');btn.disabled=false;}
+}
+init();
+</script></body></html>
