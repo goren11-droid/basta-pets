@@ -1,5 +1,6 @@
 // Extracts positioned text items from a public SmartBee invoice PDF.
 const pdfjs = require('pdfjs-dist/legacy/build/pdf.js');
+globalThis.pdfjsWorker = require('pdfjs-dist/legacy/build/pdf.worker.js');
 exports.handler = async (event) => {
   try {
     const u = (event.queryStringParameters || {}).u || '';
