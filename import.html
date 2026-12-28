@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ייבוא מסמארטבי</title>
+<style>
+body{font-family:system-ui,-apple-system,Arial;margin:0;padding:16px;background:#f5f6f8;color:#222;line-height:1.5}
+h1{font-size:20px;margin:0 0 8px}.card{background:#fff;border-radius:12px;padding:14px;margin:10px 0;box-shadow:0 1px 3px #0002}
+button{font-size:16px;padding:12px 16px;border:0;border-radius:10px;background:#2563eb;color:#fff;width:100%;margin-top:8px}
+button:disabled{background:#9ca3af}.warn{background:#fef3c7}.ok{background:#dcfce7}.bad{background:#fee2e2}
+input[type=file]{width:100%;font-size:16px}small{color:#555}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:4px;border-bottom:1px solid #eee;text-align:right}
+</style></head><body>
+<h1>ייבוא חשבוניות מסמארטבי</h1>
+<div class="card" id="cloud">טוען את מצב הענן…</div>
+<div class="card"><b>1. בחר את קובץ הייצוא (XLSX) מסמארטבי</b><br><small>כל המסמכים מ-3.12 ועד היום</small><br><br>
+<input type="file" id="f" accept=".xlsx,.xls"></div>
+<div id="preview"></div>
+<div id="log"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="import-logic.js"></script>
+<script>
+const FB='https://basta-615d3-default-rtdb.firebaseio.com/basta';
+let cloud=null, plan=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function jget(p){const r=await fetch(FB+p+'.json');if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+async function load(){
+  try{
+    const d=(await jget(''))||{};
+    cloud={orders:d.orders?Object.values(d.orders):[],clients:d.clients?Object.values(d.clients):[],products:d.products?Object.values(d.products):[],ts:d.ts||0};
+    const dates=cloud.orders.map(o=>ImportLogic.dateKey(o.date));const last=Math.max(0,...dates);
+    $('cloud').innerHTML='בענן עכשיו: <b>'+cloud.orders.length+'</b> הזמנות, '+cloud.clients.length+' לקוחות, '+cloud.products.length+' מוצרים בקטלוג.<br><small>ההזמנה האחרונה: '+(last?String(last).slice(6)+'/'+String(last).slice(4,6)+'/'+String(last).slice(0,4):'—')+'</small>';
+  }catch(e){$('cloud').className='card bad';$('cloud').textContent='לא הצלחתי לקרוא את הענן: '+e.message;}
+}
+$('f').onchange=async e=>{
+  if(!cloud){alert('הענן עוד לא נטען');return;}
+  const file=e.target.files[0];if(!file)return;
+  const wb=XLSX.read(await file.arrayBuffer());
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+  plan=ImportLogic.buildImport(rows,cloud);plan._rows=rows;const s=plan.stats;
+  const um=Object.keys(plan.unmatched);
+  $('preview').innerHTML='<div class="card '+(plan.newOrders.length?'ok':'warn')+'"><b>2. תצוגה מקדימה (עדיין לא נכתב כלום)</b><br>'+
+   'בקובץ: '+s.invoices+' חשבוניות, '+s.credits+' זיכויים<br>כבר קיימות בענן: '+s.alreadyThere+'<br>זוכו ולכן מדולגות: '+s.creditedSkipped+
+   '<br><b>יתווספו: '+plan.newOrders.length+' הזמנות, '+plan.newClients.length+' לקוחות חדשים, סה"כ ₪'+s.revenue+'</b><br>עלות מולאה מהקטלוג ב-'+s.matchedCost+' הזמנות; ללא עלות: '+(plan.newOrders.length-s.matchedCost)+'</div>'+
+   (um.length?'<div class="card warn"><b>נושאים בלי התאמה בקטלוג (עלות 0):</b><br><small>'+um.slice(0,40).map(esc).join('<br>')+'</small></div>':'')+
+   '<div class="card warn"><small>חשבונית עם כמה מוצרים נכנסת כשורה אחת עם הנושא כפי שמופיע בסמארטבי, והעלות היא של המוצר שזוהה בלבד – ייתכן שהעלות מוערכת בחסר.</small></div>'+
+   (plan.newOrders.length?'<button id="go">3. הוסף לענן (נשמר קודם גיבוי מלא)</button>':'');
+  if($('go'))$('go').onclick=commit;
+};
+async function commit(){
+  const btn=$('go');btn.disabled=true;const log=m=>$('log').insertAdjacentHTML('beforeend','<div class="card">'+m+'</div>');
+  try{
+    const fresh=(await jget(''))||{};
+    const key=new Date().toISOString().replace(/[:.]/g,'-')+'-PRE';
+    let r=await fetch(FB+'_backups/'+key+'.json',{method:'PUT',body:JSON.stringify(fresh)});
+    if(!r.ok)throw new Error('גיבוי נכשל HTTP '+r.status);
+    log('✅ גיבוי של המצב הנוכחי נשמר: '+key);
+    // מיזוג מול מה שיש בענן ברגע זה (כך שהזמנות שהוזנו בינתיים לא נדרסות)
+    const cur={orders:fresh.orders?Object.values(fresh.orders):[],clients:fresh.clients?Object.values(fresh.clients):[],products:fresh.products?Object.values(fresh.products):[]};
+    const orders=ImportLogic.mergeOrders(cur.orders,plan.newOrders.filter(o=>!cur.orders.some(c=>String(c.invoiceNum)===o.invoiceNum)));
+    const have=new Set(cur.clients.map(c=>String(c.name||'').trim()));
+    const clients=cur.clients.concat(plan.newClients.filter(c=>!have.has(c.name)).map(c=>Object.assign({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)},c)));
+    r=await fetch(FB+'.json',{method:'PATCH',body:JSON.stringify({orders,clients,ts:Date.now()})});
+    if(!r.ok)throw new Error('כתיבה נכשלה HTTP '+r.status);
+    const chk=await jget('/orders?shallow=true');const n=Object.keys(chk||{}).length;
+    log('✅ הסתיים. בענן עכשיו '+n+' הזמנות ('+(n-cur.orders.length)+' נוספו).<br><b>סגור את האפליקציה לגמרי בטלפון ופתח מחדש.</b>');
+  }catch(e){log('❌ '+esc(e.message)+' — לא נמחק כלום; אפשר לנסות שוב.');btn.disabled=false;}
+}
+load();
+</script></body></html>
