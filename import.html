@@ -41,7 +41,7 @@ $('f').onchange=async e=>{
   $('preview').innerHTML='<div class="card '+(plan.newOrders.length?'ok':'warn')+'"><b>2. תצוגה מקדימה (עדיין לא נכתב כלום)</b><br>'+
    'בקובץ: '+s.invoices+' חשבוניות, '+s.credits+' זיכויים<br>כבר קיימות בענן: '+s.alreadyThere+'<br>זוכו ולכן מדולגות: '+s.creditedSkipped+
    '<br><b>יתווספו: '+plan.newOrders.length+' הזמנות, '+plan.newClients.length+' לקוחות חדשים, סה"כ ₪'+s.revenue+'</b><br>עלות מולאה מהקטלוג ב-'+s.matchedCost+' הזמנות; ללא עלות: '+(plan.newOrders.length-s.matchedCost)+'</div>'+
-   (um.length?'<div class="card warn"><b>נושאים בלי התאמה בקטלוג (עלות 0):</b><br><small>'+um.slice(0,40).map(esc).join('<br>')+'</small></div>':'')+
+   (um.length?'<div class="card warn"><b>מוצרים שלא בקטלוג – מלא עלות ליחידה פעם אחת (יחול על כל ההזמנות שלו וייכנס לקטלוג):</b><table>'+um.map((k,i)=>'<tr><td>'+esc(k)+' <small>('+plan.unmatched[k]+')</small></td><td><input class="cst" data-k="'+esc(k).replace(/"/g,'&quot;')+'" type="number" inputmode="decimal" placeholder="עלות" style="width:80px;font-size:16px"></td></tr>').join('')+'</table></div>':'')+
    '<div class="card warn"><small>חשבונית עם כמה מוצרים נכנסת כשורה אחת עם הנושא כפי שמופיע בסמארטבי, והעלות היא של המוצר שזוהה בלבד – ייתכן שהעלות מוערכת בחסר.</small></div>'+
    (plan.newOrders.length?'<button id="go">3. הוסף לענן (נשמר קודם גיבוי מלא)</button>':'');
   if($('go'))$('go').onclick=commit;
@@ -50,6 +50,9 @@ async function commit(){
   const btn=$('go');btn.disabled=true;const log=m=>$('log').insertAdjacentHTML('beforeend','<div class="card">'+m+'</div>');
   try{
     const fresh=(await jget(''))||{};
+    const costs={};document.querySelectorAll('.cst').forEach(i=>{const v=parseFloat(i.value);if(v>0)costs[i.dataset.k]=v;});
+    plan.newOrders.forEach(o=>{const c=costs[o.items[0].name];if(c!=null&&o.costSource==='missing'){o.items[0].cost=c;o.totalCost=c;o.costSource='manual';}});
+    const newProds=Object.keys(costs).map(k=>({id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:k,sku:'',price:0,cost:costs[k]}));
     const key=new Date().toISOString().replace(/[:.]/g,'-')+'-PRE';
     let r=await fetch(FB+'_backups/'+key+'.json',{method:'PUT',body:JSON.stringify(fresh)});
     if(!r.ok)throw new Error('גיבוי נכשל HTTP '+r.status);
@@ -59,7 +62,8 @@ async function commit(){
     const orders=ImportLogic.mergeOrders(cur.orders,plan.newOrders.filter(o=>!cur.orders.some(c=>String(c.invoiceNum)===o.invoiceNum)));
     const have=new Set(cur.clients.map(c=>String(c.name||'').trim()));
     const clients=cur.clients.concat(plan.newClients.filter(c=>!have.has(c.name)).map(c=>Object.assign({id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)},c)));
-    r=await fetch(FB+'.json',{method:'PATCH',body:JSON.stringify({orders,clients,ts:Date.now()})});
+    const products=cur.products.concat(newProds);
+    r=await fetch(FB+'.json',{method:'PATCH',body:JSON.stringify(Object.assign({orders,clients,ts:Date.now()},newProds.length?{products}:{}))});
     if(!r.ok)throw new Error('כתיבה נכשלה HTTP '+r.status);
     const chk=await jget('/orders?shallow=true');const n=Object.keys(chk||{}).length;
     log('✅ הסתיים. בענן עכשיו '+n+' הזמנות ('+(n-cur.orders.length)+' נוספו).<br><b>סגור את האפליקציה לגמרי בטלפון ופתח מחדש.</b>');
