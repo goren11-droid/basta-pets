@@ -2181,7 +2181,7 @@ function renderFin(){
   const vatIn=costGross-costNet;
   const monthsWithDataFin=Math.max(hist.length,1);
   const annualBonus=(s.bonus||0); // סכום שנתי ישיר ללא הכפלה
-  const gp=revNet-costNet, np=gp-s.acc-(s.vat||0)-s.bt-s.tx+annualBonus;
+  const gp=revNet-costNet, np=gp-s.acc-s.bt-s.tx+annualBonus; // מע״מ אינו הוצאה: הרווח הגולמי כבר לפני מע״מ
   const gpPct=pct(gp,revNet), npPct=pct(np,revNet);
   // עדכן DOM
   document.getElementById('f-rev').textContent='₪'+fmt(revNet);
@@ -2232,9 +2232,9 @@ function renderMonthly(){
     // חישוב נטו חודשי: רווח גולמי חודשי פחות חלק יחסי מהוצאות שנתיות
     const yrNum=parseInt(yr);
     const yrSettings=yearSettings[yrNum]||{acc:350,vat:0,bt:0,tx:0};
-    const totalExpenses=yrSettings.acc+(yrSettings.vat||0)+yrSettings.bt+yrSettings.tx;
+    const totalExpenses=yrSettings.acc+yrSettings.bt+yrSettings.tx-(yrSettings.bonus||0); // בלי מע״מ (כבר מחושב ברווח הגולמי), פחות בונוס ספקים
     const now=new Date();
-    const currentYrMonth=yrNum===now.getFullYear()?now.getMonth()+1:null;
+    const currentYrMonth=(yrNum===now.getFullYear()&&now.getDate()<25)?now.getMonth()+1:null; // חודש נוכחי נכלל מה-25 ואילך
     const completedData=data.filter(d=>(d.sb>0||d.cb>0)&&(currentYrMonth===null||d.m<currentYrMonth));
     const monthsWithData=completedData.length||1;
     const tgpCompleted=completedData.reduce((s,d)=>s+d.gp,0);
